@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import useTheme from '../hooks/useTheme';
+import { COLORS, STATUS_COLORS } from '../constants/theme';
 import { APP_BUILD_LABEL } from '../constants/appBuild';
 import { showMessage } from '../utils/appFeedback';
 import { useAuth } from '../contexts/AuthContext';
@@ -331,13 +332,13 @@ export default function ProfileScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.optionLeft}>
-                <Ionicons name="trash-outline" size={24} color={STATUS_colors.dangerSoft} />
-                <Text style={[styles.optionTitle, { color: STATUS_colors.dangerSoft }]}>
+                <Ionicons name="trash-outline" size={24} color={STATUS_COLORS.dangerSoft} />
+                <Text style={[styles.optionTitle, { color: STATUS_COLORS.dangerSoft }]}>
                   Limpiar todos los datos guardados
                 </Text>
               </View>
               {loading ? (
-                <ActivityIndicator size="small" color={STATUS_colors.dangerSoft} />
+                <ActivityIndicator size="small" color={STATUS_COLORS.dangerSoft} />
               ) : (
                 <Ionicons name="chevron-forward" size={20} color={colors.gray} />
               )}
@@ -418,7 +419,7 @@ export default function ProfileScreen() {
                accessibilityRole="button"
                accessibilityLabel="Cerrar sesión"
                >
-               <Ionicons name="log-out-outline" size={24} color={STATUS_colors.dangerSoft} />
+               <Ionicons name="log-out-outline" size={24} color={STATUS_COLORS.dangerSoft} />
                <Text style={styles.logoutText}>Cerrar sesión</Text>
                </TouchableOpacity>
             </View>
@@ -434,6 +435,7 @@ export default function ProfileScreen() {
 
 // Reusable OptionRow Component
 function OptionRow({ icon, title, onPress }) {
+  const { colors } = useTheme();
   return (
     <TouchableOpacity
       style={styles.optionRow}
@@ -452,7 +454,7 @@ function OptionRow({ icon, title, onPress }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.backgroundDark,
+    backgroundColor: COLORS.backgroundDark,
   },
   loadingContainer: {
     flex: 1,
@@ -463,18 +465,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: COLORS.white,
     alignItems: 'center',
     paddingVertical: 32,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: COLORS.border,
   },
   avatarContainer: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: colors.primary,
+    backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -488,12 +490,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: colors.text,
+    color: COLORS.text,
     marginBottom: 8,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: colors.textLight,
+    color: COLORS.textLight,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -503,26 +505,26 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loginButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: COLORS.primary,
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
   },
   loginButtonText: {
-    color: colors.white,
+    color: COLORS.white,
     fontSize: 16,
     fontWeight: '600',
   },
   registerButton: {
-    backgroundColor: colors.white,
+    backgroundColor: COLORS.white,
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: COLORS.primary,
   },
   registerButtonText: {
-    color: colors.primary,
+    color: COLORS.primary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -540,17 +542,17 @@ const styles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 40,
-    backgroundColor: colors.border,
+    backgroundColor: COLORS.border,
   },
   statValue: {
     fontSize: 20,
     fontWeight: '700',
-    color: colors.text,
+    color: COLORS.text,
     marginTop: 8,
   },
   statLabel: {
     fontSize: 12,
-    color: colors.textLight,
+    color: COLORS.textLight,
     marginTop: 4,
   },
   section: {
@@ -559,12 +561,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: colors.text,
+    color: COLORS.text,
     marginBottom: 12,
     paddingHorizontal: 16,
   },
   optionsContainer: {
-    backgroundColor: colors.white,
+    backgroundColor: COLORS.white,
     marginHorizontal: 16,
     borderRadius: 8,
     overflow: 'hidden',
@@ -575,7 +577,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
+    borderBottomColor: COLORS.divider,
   },
   buildInfo: {
     flexDirection: 'row',
@@ -585,7 +587,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   buildInfoText: {
-    color: colors.gray,
+    color: COLORS.gray,
     fontSize: 12,
     fontWeight: '500',
   },
@@ -596,7 +598,7 @@ const styles = StyleSheet.create({
   },
   optionTitle: {
     fontSize: 16,
-    color: colors.text,
+    color: COLORS.text,
     marginLeft: 12,
   },
   infoRow: {
@@ -605,7 +607,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
+    borderBottomColor: COLORS.divider,
   },
   infoContent: {
     marginLeft: 12,
@@ -613,7 +615,7 @@ const styles = StyleSheet.create({
   },
   infoSubtitle: {
     fontSize: 14,
-    color: colors.textLight,
+    color: COLORS.textLight,
     marginTop: 2,
   },
   logoutButton: {
@@ -625,7 +627,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     fontSize: 16,
-    color: STATUS_colors.dangerSoft,
+    color: STATUS_COLORS.dangerSoft,
     fontWeight: '600',
   },
   footer: {

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES } from '../constants/theme';
+import useTheme from '../hooks/useTheme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const BANNER_WIDTH = SCREEN_WIDTH - SPACING.lg * 2;
@@ -21,6 +22,7 @@ const BANNER_HEIGHT = 120;
  * Se muestra como sección destacada entre contenido
  */
 export default function AdBanner({ ad, onTrackView, onTrackClick }) {
+  const { colors } = useTheme();
   const [imageLoaded, setImageLoaded] = useState(false);
   const viewTracked = useRef(false);
 
@@ -102,7 +104,7 @@ export default function AdBanner({ ad, onTrackView, onTrackClick }) {
           {ad.linkUrl && (
             <View style={styles.linkContainer}>
               <Text style={styles.linkText}>Ver más</Text>
-              <Ionicons name="chevron-forward" size={16} color={COLORS.primary} />
+              <Ionicons name="chevron-forward" size={16} color={colors.primary} />
             </View>
           )}
         </View>
@@ -141,7 +143,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: SPACING.xs,
     left: SPACING.xs,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: COLORS.overlay,
     paddingHorizontal: SPACING.xs,
     paddingVertical: 2,
     borderRadius: BORDER_RADIUS.sm / 2,

@@ -2,15 +2,17 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { TOUCH_TARGET } from '../constants/theme';
+import { COLORS, TOUCH_TARGET } from '../constants/theme';
+import useTheme from '../hooks/useTheme';
 
 export default function LegalScreen({ route, navigation }) {
+  const { colors } = useTheme();
   const { title = 'Información legal', content = 'Contenido no disponible.' } = route.params || {};
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.surfaceMuted }]} edges={['top']}>
       {/* Header with back button */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: colors.white, borderBottomColor: colors.borderMuted }]}>
         <TouchableOpacity
          style={styles.backButton}
          onPress={() => navigation.goBack()}
@@ -18,9 +20,9 @@ export default function LegalScreen({ route, navigation }) {
          accessibilityRole="button"
          accessibilityLabel="Volver"
          >
-          <Ionicons name="arrow-back" size={24} color="#2A0038" />
+          <Ionicons name="arrow-back" size={24} color={colors.textBrandDark} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
+        <Text style={[styles.headerTitle, { color: colors.textBrandDark }]} numberOfLines={1}>{title}</Text>
         <View style={styles.placeholder} />
       </View>
 
@@ -30,15 +32,15 @@ export default function LegalScreen({ route, navigation }) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.contentContainer}>
-          <Text style={styles.contentTitle}>{title}</Text>
-          <Text style={styles.contentText}>{content}</Text>
+        <View style={[styles.contentContainer, { backgroundColor: colors.white, shadowColor: COLORS.shadow, shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 }]}>
+          <Text style={[styles.contentTitle, { color: colors.textBrandDark }]}>{title}</Text>
+          <Text style={[styles.contentText, { color: colors.text }]}>{content}</Text>
         </View>
 
         {/* Footer info */}
         <View style={styles.footer}>
-          <Ionicons name="mail-outline" size={16} color="#999" />
-          <Text style={styles.footerText}>
+          <Ionicons name="mail-outline" size={16} color={colors.textDisabled} />
+          <Text style={[styles.footerText, { color: colors.textDisabled }]}>
             Para consultas: info@jahatelo.com
           </Text>
         </View>
@@ -50,7 +52,6 @@ export default function LegalScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
   },
   header: {
     flexDirection: 'row',
@@ -58,9 +59,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
   },
   backButton: {
    width: TOUCH_TARGET,
@@ -72,7 +71,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#2A0038',
     flex: 1,
     textAlign: 'center',
     marginHorizontal: 8,
@@ -87,25 +85,17 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   contentContainer: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: 20,
     marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
   contentTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#2A0038',
     marginBottom: 16,
   },
   contentText: {
     fontSize: 15,
-    color: '#333',
     lineHeight: 24,
   },
   footer: {
@@ -118,6 +108,5 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 13,
-    color: '#999',
   },
 });

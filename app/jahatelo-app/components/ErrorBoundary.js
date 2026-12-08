@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { COLORS } from '../constants/theme';
 
 /**
  * ErrorBoundary global para capturar errores de renderizado en el árbol de componentes.
@@ -56,7 +57,7 @@ export default class ErrorBoundary extends React.Component {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.white,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 32,
@@ -64,13 +65,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#111827',
+    color: COLORS.textDark,
     marginBottom: 12,
     textAlign: 'center',
   },
   message: {
     fontSize: 15,
-    color: '#6B7280',
+    color: COLORS.textMuted,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 24,
@@ -78,19 +79,19 @@ const styles = StyleSheet.create({
   debug: {
     fontSize: 11,
     fontFamily: 'monospace',
-    color: '#DC2626',
+    color: COLORS.error,
     marginBottom: 20,
     textAlign: 'left',
     alignSelf: 'stretch',
   },
   button: {
-    backgroundColor: '#822DE2',
+    backgroundColor: COLORS.primary,
     borderRadius: 10,
     paddingVertical: 14,
     paddingHorizontal: 32,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: COLORS.white,
     fontSize: 16,
     fontWeight: '600',
   },

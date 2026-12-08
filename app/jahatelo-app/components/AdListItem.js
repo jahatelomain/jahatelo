@@ -8,13 +8,15 @@ import Animated, {
   withTiming,
 } from '../utils/reanimatedCompat';
 import * as Haptics from 'expo-haptics';
-import { COLORS } from '../constants/theme';
+import { COLORS, PLAN_COLORS } from '../constants/theme';
+import useTheme from '../hooks/useTheme';
 
 /**
  * AdListItem - Item de publicidad para listas de moteles
  * Diseñado para verse idéntico a un MotelCard
  */
 export default function AdListItem({ ad, onAdClick, onAdView }) {
+  const { colors } = useTheme();
   const viewTracked = useRef(false);
 
   // Valores animados para la card
@@ -90,7 +92,7 @@ export default function AdListItem({ ad, onAdClick, onAdView }) {
           {ad.linkUrl && (
             <View style={styles.linkContainer}>
               <Text style={styles.linkText}>Ver más</Text>
-              <Ionicons name="chevron-forward" size={14} color={COLORS.primary} />
+              <Ionicons name="chevron-forward" size={14} color={colors.primary} />
             </View>
           )}
 
@@ -107,17 +109,17 @@ export default function AdListItem({ ad, onAdClick, onAdView }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.white,
     borderRadius: 16,
     padding: 12,
     marginBottom: 10,
-    shadowColor: '#000',
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 3,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#FFE5B4', // Borde sutil naranja para diferenciarlo
+    borderColor: PLAN_COLORS.goldBorder, // Borde sutil dorado para diferenciarlo
   },
   cardHeader: {
     flexDirection: 'row',
@@ -132,18 +134,18 @@ const styles = StyleSheet.create({
   adTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#2A0038',
+    color: COLORS.textBrandDark,
     marginBottom: 2,
   },
   adDescription: {
     fontSize: 12,
-    color: '#888',
+    color: COLORS.gray,
     lineHeight: 16,
   },
   adBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFA500',
+    backgroundColor: PLAN_COLORS.gold,
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: 8,
@@ -175,7 +177,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   publicityBadge: {
-    backgroundColor: '#FFE5B4',
+    backgroundColor: PLAN_COLORS.goldSurface,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 8,
@@ -183,7 +185,7 @@ const styles = StyleSheet.create({
   publicityText: {
     fontSize: 9,
     fontWeight: '700',
-    color: '#D97706',
+    color: PLAN_COLORS.goldDark,
     letterSpacing: 0.3,
   },
 });

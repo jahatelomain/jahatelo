@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
+import { COLORS } from '../constants/theme';
 
 /**
  * Sello circular de logo para fotos. Usamos Image nativo en vez de SVG <Image>
@@ -29,12 +30,12 @@ export default function MotelLogoHeart({ uri, size = 42 }) {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: '#090B12',
+    backgroundColor: COLORS.surfaceDark,
     borderColor: 'rgba(255,255,255,0.92)',
     borderWidth: 2,
     justifyContent: 'center',
     overflow: 'hidden',
-    shadowColor: '#2A0038',
+    shadowColor: COLORS.textBrandDark,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
