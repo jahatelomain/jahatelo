@@ -4,13 +4,9 @@ import Animated, { FadeInDown } from '../utils/reanimatedCompat';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import HomeCategoryCard from './HomeCategoryCard';
+import useTheme from '../hooks/useTheme';
 
-const COLORS = {
-  text: '#2E0338',
-  card: '#FFFFFF',
-  shadow: '#000000',
-};
-
+// Colores de marca social hardcodeados: no deben variar con el tema (brand guidelines)
 const SOCIAL_LINKS = [
   {
     iconName: 'logo-instagram',
@@ -38,7 +34,7 @@ const SOCIAL_LINKS = [
   },
 ];
 
-const PartnerLogo = ({ iconName, url, enabled, bgType, gradient, bgColor, iconColor, index }) => {
+const PartnerLogo = ({ iconName, url, enabled, bgType, gradient, bgColor, iconColor, index, themeColors }) => {
   const handlePress = async () => {
     if (!enabled || !url) return;
 
@@ -55,7 +51,7 @@ const PartnerLogo = ({ iconName, url, enabled, bgType, gradient, bgColor, iconCo
   const renderBackground = () => {
     if (!enabled) {
       return (
-        <View style={[styles.logoCircle, styles.logoCircleDisabled]}>
+        <View style={[styles.logoCircle, styles.logoCircleDisabled, { shadowColor: themeColors.shadow, backgroundColor: themeColors.card }]}>
           <Ionicons name={iconName} size={20} color="#CCCCCC" />
         </View>
       );
@@ -67,7 +63,7 @@ const PartnerLogo = ({ iconName, url, enabled, bgType, gradient, bgColor, iconCo
           colors={gradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.logoCircle}
+          style={[styles.logoCircle, { shadowColor: themeColors.shadow }]}
         >
           <Ionicons name={iconName} size={20} color={iconColor} />
         </LinearGradient>
@@ -75,7 +71,7 @@ const PartnerLogo = ({ iconName, url, enabled, bgType, gradient, bgColor, iconCo
     }
 
     return (
-      <View style={[styles.logoCircle, { backgroundColor: bgColor }]}>
+      <View style={[styles.logoCircle, { backgroundColor: bgColor, shadowColor: themeColors.shadow }]}>
         <Ionicons name={iconName} size={20} color={iconColor} />
       </View>
     );
@@ -95,6 +91,8 @@ const PartnerLogo = ({ iconName, url, enabled, bgType, gradient, bgColor, iconCo
 };
 
 export default function HomeCategoriesGrid({ categories = [] }) {
+  const { colors } = useTheme();
+
   // Separar el botón de mapa de los demás
   const mapCategory = categories.find(cat => cat.id === 'map');
   const otherCategories = categories.filter(cat => cat.id !== 'map');
@@ -131,7 +129,7 @@ export default function HomeCategoriesGrid({ categories = [] }) {
       />
 
       <View style={styles.partnersContainer}>
-        <Text style={styles.partnersTitle}>¡Encontranos!</Text>
+        <Text style={[styles.partnersTitle, { color: colors.text }]}>¡Encontranos!</Text>
         <View style={styles.logosRow}>
           {SOCIAL_LINKS.map((social, index) => (
             <PartnerLogo
@@ -144,6 +142,7 @@ export default function HomeCategoriesGrid({ categories = [] }) {
               bgColor={social.bgColor}
               iconColor={social.iconColor}
               index={index}
+              themeColors={colors}
             />
           ))}
         </View>
@@ -177,7 +176,6 @@ const styles = StyleSheet.create({
   partnersTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: COLORS.text,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -191,7 +189,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     marginHorizontal: 8,
-    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -201,6 +198,5 @@ const styles = StyleSheet.create({
   },
   logoCircleDisabled: {
     opacity: 0.4,
-    backgroundColor: COLORS.card,
   },
 });

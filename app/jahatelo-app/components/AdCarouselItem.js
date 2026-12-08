@@ -15,15 +15,11 @@ import Animated, {
   interpolate,
   Extrapolate,
 } from '../utils/reanimatedCompat';
+import useTheme from '../hooks/useTheme';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width * 0.75;
 const SPACING = 16;
-
-const COLORS = {
-  white: '#FFFFFF',
-  overlay: 'rgba(0,0,0,0.55)',
-};
 
 /**
  * Componente AdCarouselItem - Item de anuncio para carruseles
@@ -36,6 +32,7 @@ export default function AdCarouselItem({
   onTrackView,
   onTrackClick
 }) {
+  const { colors } = useTheme();
   const viewTracked = useRef(false);
 
   useEffect(() => {
@@ -109,7 +106,7 @@ export default function AdCarouselItem({
         >
           {/* Badge de Publicidad */}
           <View style={styles.adBadge}>
-            <Ionicons name="megaphone" size={14} color={COLORS.white} />
+            <Ionicons name="megaphone" size={14} color={colors.white} />
             <Text style={styles.adBadgeText}>PUBLICIDAD</Text>
           </View>
 
@@ -140,7 +137,7 @@ export default function AdCarouselItem({
               {ad.linkUrl && (
                 <View style={styles.ctaContainer}>
                   <Text style={styles.ctaText}>Ver más</Text>
-                  <Ionicons name="arrow-forward" size={16} color={COLORS.white} />
+                  <Ionicons name="arrow-forward" size={16} color={colors.white} />
                 </View>
               )}
             </View>
@@ -181,7 +178,7 @@ const styles = StyleSheet.create({
   adBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.white,
+    color: colors.white,
     letterSpacing: 0.5,
   },
   gradient: {
@@ -195,13 +192,13 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.white,
+    color: colors.white,
     marginBottom: 6,
     letterSpacing: -0.3,
   },
   cardDescription: {
     fontSize: 13,
-    color: COLORS.white,
+    color: colors.white,
     opacity: 0.9,
     marginBottom: 8,
     lineHeight: 18,
@@ -211,7 +208,7 @@ const styles = StyleSheet.create({
   },
   advertiserText: {
     fontSize: 12,
-    color: COLORS.white,
+    color: colors.white,
     opacity: 0.7,
   },
   ctaContainer: {
@@ -227,6 +224,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.white,
+    color: colors.white,
   },
 });

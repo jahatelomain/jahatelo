@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Pressable, AccessibilityInfo } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, {
   useSharedValue,
@@ -22,6 +22,15 @@ import MotelLogoTile from './MotelLogoTile';
 
 function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (!cancelled) setReduceMotion(enabled);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   // Derivadas de motel con null safety — deben estar antes de los hooks
   const isMuted = isMotelPlanMuted(motel?.plan);
@@ -96,16 +105,18 @@ function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
     // Haptic feedback
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-    // Animación del corazón
-    heartScale.value = withSpring(1.5, { damping: 10, stiffness: 300 }, () => {
-      heartScale.value = withSpring(1.2, { damping: 8 }, () => {
-        heartScale.value = withSpring(1, { damping: 10 });
+    // Animación del corazón (desactivada si reduceMotion)
+    if (!reduceMotion) {
+      heartScale.value = withSpring(1.5, { damping: 10, stiffness: 300 }, () => {
+        heartScale.value = withSpring(1.2, { damping: 8 }, () => {
+          heartScale.value = withSpring(1, { damping: 10 });
+        });
       });
-    });
 
-    heartRotation.value = withTiming(360, { duration: 500 }, () => {
-      heartRotation.value = 0;
-    });
+      heartRotation.value = withTiming(360, { duration: 500 }, () => {
+        heartRotation.value = 0;
+      });
+    }
 
     const wasFavorite = isFavorite(motel.id);
     toggleFavorite(motel);
@@ -128,6 +139,8 @@ function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
     // Haptic feedback ligero
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
+    if (reduceMotion) return;
+
     scale.value = withSpring(0.98, {
       damping: 15,
       stiffness: 300,
@@ -136,6 +149,8 @@ function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
   };
 
   const handlePressOut = () => {
+    if (reduceMotion) return;
+
     scale.value = withSpring(1, {
       damping: 12,
       stiffness: 200,
@@ -146,7 +161,16 @@ function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
   const cardBody = (
     <Animated.View style={[styles.card, animatedCardStyle, isMuted && styles.disabledCard, isDiamond && styles.cardNoMargin]}>
       <View style={styles.cardContentRow}>
-        {motel.logoUrl && <MotelLogoTile uri={motel.logoUrl} />}
+        {motel.logoUrl && (
+          <View style={styles.logoWrapper}>
+            <MotelLogoTile uri={motel.logoUrl} />
+            {!!motel.clubBenefitSummary && (
+              <View style={styles.clubCornerTag}>
+                <Text style={styles.clubCornerText}>Club</Text>
+              </View>
+            )}
+          </View>
+        )}
 
         <View style={styles.cardInfo}>
           {/* Header con nombre y favorito */}
@@ -251,6 +275,20 @@ function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
           </View>
         </View>
       </View>
+
+      {/* Barra inferior Club cuando hay beneficio */}
+      {!!motel.clubBenefitSummary && (
+        <LinearGradient
+          colors={['#b5547a', '#d4849f']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.clubBottomBar}
+        >
+          <Text style={styles.clubBottomText} numberOfLines={1}>
+            {motel.clubBenefitSummary}
+          </Text>
+        </LinearGradient>
+      )}
     </Animated.View>
   );
 
@@ -503,6 +541,48 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(139, 92, 246, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  logoWrapper: {
+    position: 'relative',
+    flexShrink: 0,
+  },
+  clubCornerTag: {
+    position: 'absolute',
+    top: -6,
+    left: -6,
+    backgroundColor: '#b5547a',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+    transform: [{ rotate: '-45deg' }],
+    zIndex: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+  clubCornerText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  clubBottomBar: {
+    marginTop: 10,
+    marginHorizontal: -12,
+    marginBottom: -12,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  },
+  clubBottomText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.2,
   },
 });
 

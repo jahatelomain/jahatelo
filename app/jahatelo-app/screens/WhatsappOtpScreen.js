@@ -14,7 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import * as authApi from '../services/authApi';
-import { COLORS, TOUCH_TARGET } from '../constants/theme';
+import { COLORS, TOUCH_TARGET, STATUS_COLORS } from '../constants/theme';
+import useTheme from '../hooks/useTheme';
 import { Modal } from 'react-native';
 
 /**
@@ -46,7 +47,8 @@ function normalizePyPhone(raw) {
 }
 
 export default function WhatsappOtpScreen({ navigation }) {
-  const { loginWithOAuth, loginWithSms } = useAuth();
+ const { colors } = useTheme();
+ const { loginWithOAuth, loginWithSms } = useAuth();
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState('phone'); // 'phone' | 'otp' | 'name'
@@ -187,7 +189,7 @@ export default function WhatsappOtpScreen({ navigation }) {
           {/* Logo y Título */}
           <View style={styles.logoContainer}>
             <View style={styles.logoCircle}>
-              <Ionicons name="chatbubble-ellipses-outline" size={40} color="#822DE2" />
+              <Ionicons name="chatbubble-ellipses-outline" size={40} color={colors.primary} />
             </View>
             <Text style={styles.title}>
               {step === 'phone' ? 'Ingresá con SMS' : step === 'otp' ? 'Verificá tu código' : '¡Bienvenido!'}
@@ -208,7 +210,7 @@ export default function WhatsappOtpScreen({ navigation }) {
                 <Ionicons
                   name={inlineMessage.type === 'success' ? 'checkmark-circle' : 'alert-circle'}
                   size={16}
-                  color={inlineMessage.type === 'success' ? '#166534' : '#991B1B'}
+                  color={inlineMessage.type === 'success' ? STATUS_COLORS.successText : STATUS_COLORS.errorDark}
                 />
                 <Text style={[styles.inlineMessageText, inlineMessage.type === 'success' ? styles.inlineSuccessText : styles.inlineErrorText]}>
                   {inlineMessage.text}
@@ -379,7 +381,7 @@ const styles = StyleSheet.create({
   logoContainer: { alignItems: 'center', paddingVertical: 32 },
   logoCircle: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: '#dcfce7', justifyContent: 'center', alignItems: 'center', marginBottom: 16,
+    backgroundColor: STATUS_COLORS.successSurface, justifyContent: 'center', alignItems: 'center', marginBottom: 16,
   },
   title: { fontSize: 28, fontWeight: '700', color: COLORS.text, marginBottom: 8, textAlign: 'center' },
   subtitle: { fontSize: 16, color: COLORS.gray, textAlign: 'center', lineHeight: 22 },
@@ -393,35 +395,35 @@ const styles = StyleSheet.create({
   inputIcon: { marginLeft: 12 },
   input: { flex: 1, paddingVertical: 14, paddingHorizontal: 12, fontSize: 16, color: COLORS.text },
   primaryButton: {
-    backgroundColor: '#822DE2', borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 8,
-  },
+   backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 8,
+   },
   buttonDisabled: { opacity: 0.6 },
   primaryButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
   resendButton: { alignItems: 'center', marginTop: 16 },
-  resendText: { fontSize: 14, fontWeight: '600', color: '#822DE2' },
+  resendText: { fontSize: 14, fontWeight: '600', color: colors.primary },
   resendDisabled: { color: COLORS.gray },
   changePhoneText: { fontSize: 14, color: COLORS.gray, textAlign: 'center', marginTop: 12 },
   inlineMessage: {
     flexDirection: 'row', alignItems: 'center', borderRadius: 8,
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 16, gap: 8,
   },
-  inlineSuccess: { backgroundColor: '#dcfce7' },
-  inlineError: { backgroundColor: '#fee2e2' },
+  inlineSuccess: { backgroundColor: STATUS_COLORS.successSurface },
+   inlineError: { backgroundColor: STATUS_COLORS.errorSurface },
   inlineMessageText: { flex: 1, fontSize: 14, lineHeight: 20 },
-  inlineSuccessText: { color: '#166534' },
-  inlineErrorText: { color: '#991B1B' },
+  inlineSuccessText: { color: STATUS_COLORS.successText },
+   inlineErrorText: { color: STATUS_COLORS.errorDark },
   modalOverlay: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24,
-  },
+   flex: 1, backgroundColor: colors.overlay,
+   justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24,
+   },
   modalContent: {
     backgroundColor: COLORS.white, borderRadius: 20, padding: 28,
     width: '100%', maxWidth: 400, alignItems: 'center',
   },
   modalIconContainer: {
-    width: 80, height: 80, borderRadius: 40,
-    backgroundColor: '#f3e8ff', justifyContent: 'center', alignItems: 'center', marginBottom: 16,
-  },
+   width: 80, height: 80, borderRadius: 40,
+   backgroundColor: colors.accentLighter, justifyContent: 'center', alignItems: 'center', marginBottom: 16,
+   },
   modalTitle: { fontSize: 24, fontWeight: '700', color: COLORS.text, marginBottom: 8, textAlign: 'center' },
   modalSubtitle: { fontSize: 15, color: COLORS.gray, textAlign: 'center', lineHeight: 22, marginBottom: 24 },
   modalInputWrapper: {
@@ -430,11 +432,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalInput: { flex: 1, paddingVertical: 14, paddingHorizontal: 12, fontSize: 16, color: COLORS.text },
-  modalError: { color: '#991B1B', fontSize: 13, marginBottom: 12, textAlign: 'center' },
-  modalPrimaryButton: {
-    backgroundColor: '#822DE2', borderRadius: 12, paddingVertical: 16,
-    alignItems: 'center', width: '100%', marginTop: 8,
-  },
+  modalError: { color: STATUS_COLORS.errorDark, fontSize: 13, marginBottom: 12, textAlign: 'center' },
+   modalPrimaryButton: {
+   backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 16,
+   alignItems: 'center', width: '100%', marginTop: 8,
+   },
   modalPrimaryButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
   modalSkipButton: { marginTop: 16, paddingVertical: 8 },
   modalSkipText: { fontSize: 14, color: COLORS.gray, fontWeight: '500' },

@@ -32,6 +32,7 @@ import { mixAdvertisements } from '../utils/mixAdvertisements';
 import { COLORS, TOUCH_TARGET } from '../constants/theme';
 import { filterMotelsByDistance } from '../utils/location';
 import { showMessage } from '../utils/appFeedback';
+import { useOnlineRetry } from '../hooks/useOnlineRetry';
 
 const PROMO_RADIUS_OPTIONS = [
   { value: 2, label: '2 km' },
@@ -178,6 +179,11 @@ export default function MotelListScreen({ route, navigation }) {
 
   // Cargar anuncios de lista
   const { ads: listAds, trackAdEvent } = useAdvertisements('LIST_INLINE');
+
+  // Resiliencia offline: reintentar carga al volver a tener conexión
+  useOnlineRetry(() => {
+    if (isPromosList) loadPromoNearby();
+  });
 
   useEffect(() => {
     if (!isPromosList) {

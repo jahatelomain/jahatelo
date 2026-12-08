@@ -1,13 +1,13 @@
-import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View, Image } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, StyleSheet, View, Image, AccessibilityInfo } from 'react-native';
 import LottieView from 'lottie-react-native';
-
-const COLORS = {
-  background: '#FFFFFF',
-};
+import useTheme from '../hooks/useTheme';
 
 export default function AnimatedSplash({ onFinish, onReady }) {
+  const { colors } = useTheme();
   const didSignalReady = useRef(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+
   // Valores de animación
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.5)).current;
@@ -15,6 +15,21 @@ export default function AnimatedSplash({ onFinish, onReady }) {
   const textFadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      setReduceMotion(enabled);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      // Saltar toda la secuencia animada: establecer valores finales inmediatamente
+      fadeAnim.setValue(1);
+      scaleAnim.setValue(1);
+      pinDropAnim.setValue(0);
+      textFadeAnim.setValue(1);
+      return;
+    }
+
     // Secuencia de entrada del logo
     Animated.sequence([
       // 1. Fade in + Scale up del corazón
@@ -52,16 +67,20 @@ export default function AnimatedSplash({ onFinish, onReady }) {
       // 3. Delay pequeño
       Animated.delay(150),
     ]).start();
-  }, [fadeAnim, scaleAnim, pinDropAnim, textFadeAnim]);
+  }, [reduceMotion, fadeAnim, scaleAnim, pinDropAnim, textFadeAnim]);
 
   const handleLayout = () => {
     if (didSignalReady.current) return;
     didSignalReady.current = true;
     onReady?.();
+    // Si reduceMotion está activo, llamar onFinish inmediatamente después de onReady
+    if (reduceMotion) {
+      onFinish?.();
+    }
   };
 
   return (
-    <View style={styles.container} onLayout={handleLayout}>
+    <View style={[styles.container, { backgroundColor: colors.background }]} onLayout={handleLayout}>
       {/* Logo oficial con Lottie (30% más grande) */}
       <Animated.View
         style={[
@@ -77,9 +96,13 @@ export default function AnimatedSplash({ onFinish, onReady }) {
       >
         <LottieView
           source={require('../assets/logo-lottie.json')}
-          autoPlay
+          autoPlay={!reduceMotion}
           loop={false}
-          onAnimationFinish={() => onFinish?.()}
+          onAnimationFinish={() => {
+            if (!reduceMotion) {
+              onFinish?.();
+            }
+          }}
           style={styles.logo}
         />
       </Animated.View>
@@ -108,7 +131,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.background,
   },
   logoContainer: {
     width: 338,

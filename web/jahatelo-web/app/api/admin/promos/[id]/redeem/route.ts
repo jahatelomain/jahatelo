@@ -79,6 +79,17 @@ export async function POST(
       });
     }
 
+    // Consultar acuerdo Club del motel para calcular descuento si aplica
+    const clubAgreement = await prisma.motelDiscountAgreement.findFirst({
+      where: {
+        motelId: promoCode.promo.motelId,
+        isActive: true,
+        validFrom: { lte: now },
+        OR: [{ validUntil: null }, { validUntil: { gte: now } }],
+      },
+      select: { discountType: true, discountValue: true, benefitSummary: true },
+    });
+
     // Confirm: mark as USED irreversibly
     const redeemed = await prisma.promoCode.updateMany({
       where: { id: promoCode.id, status: 'PENDING' },
@@ -91,10 +102,28 @@ export async function POST(
       action: 'REDEEM',
       entityType: 'PromoCode',
       entityId: promoCode.id,
-      metadata: { promoId, motelId: promoCode.promo.motelId, code },
+      metadata: {
+        promoId,
+        motelId: promoCode.promo.motelId,
+        code,
+        ...(clubAgreement ? {
+          isClubRedeem: true,
+          discountType: clubAgreement.discountType,
+          discountValue: clubAgreement.discountValue,
+        } : {}),
+      },
     });
 
-    return NextResponse.json({ valid: true, confirmed: true });
+    return NextResponse.json({
+      valid: true,
+      confirmed: true,
+      ...(clubAgreement ? {
+        hasClubBenefit: true,
+        discountType: clubAgreement.discountType,
+        discountValue: clubAgreement.discountValue,
+        benefitSummary: clubAgreement.benefitSummary,
+      } : {}),
+    });
   } catch (error) {
     console.error('Error redeeming promo code:', error);
     return NextResponse.json({ error: 'Error al validar código' }, { status: 500 });

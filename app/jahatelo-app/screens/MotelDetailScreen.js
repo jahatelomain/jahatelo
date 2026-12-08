@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, Linking, Dimensions, ScrollView, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, Linking, Dimensions, ScrollView, RefreshControl, Alert } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fetchMotelBySlug } from '../services/motelsApi';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,6 +28,8 @@ import MotelTabBar from '../components/motelDetail/MotelTabBar';
 import AppStateView from '../components/AppStateView';
 import LoadingScreen from '../components/LoadingScreen';
 import { useOnlineRetry } from '../hooks/useOnlineRetry';
+import { fetchUserClubStatus } from '../services/clubApi';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -44,6 +46,7 @@ export default function MotelDetailScreen({ route, navigation }) {
   const [activeTab, setActiveTab] = useState(
     initialTab === 'Promos' || initialTab === 'Reseñas' ? initialTab : 'Detalles'
   );
+  const [isClubMember, setIsClubMember] = useState(false);
   const sectionOffsets = useRef({});
   const detailScrollRef = useRef(null);
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -87,6 +90,17 @@ export default function MotelDetailScreen({ route, navigation }) {
   useEffect(() => {
     loadMotel();
   }, [loadMotel]);
+
+  // Consultar estado de suscripción al Club (no bloquea la UI)
+  useEffect(() => {
+    let cancelled = false;
+    fetchUserClubStatus().then((status) => {
+      if (!cancelled) setIsClubMember(Boolean(status?.isMember));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -342,6 +356,67 @@ export default function MotelDetailScreen({ route, navigation }) {
         onShare={handleShare}
       />
 
+      {/* Banner Jahatelo Club + botón dual */}
+      {!!motel.clubBenefitSummary && (
+        <LinearGradient
+          colors={['#b5547a', '#d4849f']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.clubBanner}
+        >
+          <View style={styles.clubBannerContent}>
+            <Ionicons name="ribbon" size={16} color="#FFFFFF" />
+            <Text style={styles.clubBannerText} numberOfLines={2}>
+              {motel.clubBenefitSummary}
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={styles.clubButton}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={isClubMember ? 'Generar código de beneficio' : 'Suscribirme al Club'}
+            onPress={async () => {
+              if (isClubMember) {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                try {
+                  const location = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {
+                      enableHighAccuracy: true, timeout: 10000, maximumAge: 60000,
+                    });
+                  });
+                  const { latitude, longitude } = location.coords;
+                  const motelLat = motel.latitude || motel.lat;
+                  const motelLng = motel.longitude || motel.lng;
+                  if (!motelLat || !motelLng) {
+                    Alert.alert('Ubicación no disponible', 'Este motel aún no tiene coordenadas registradas.');
+                    return;
+                  }
+                  const R = 6371000;
+                  const dLat = (motelLat - latitude) * Math.PI / 180;
+                  const dLng = (motelLng - longitude) * Math.PI / 180;
+                  const a = Math.sin(dLat/2)**2 + Math.cos(latitude*Math.PI/180) * Math.cos(motelLat*Math.PI/180) * Math.sin(dLng/2)**2;
+                  const distance = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                  if (distance > 200) {
+                    Alert.alert('Demasiado lejos', `Debés estar en el motel para generar el código. Estás a ${Math.round(distance)}m.`);
+                    return;
+                  }
+                  // Geolocalización verificada <200m — navegar a generación de código
+                  navigation.navigate('ClubGenerateCode', { motelId: motel.id, lat: latitude, lng: longitude, motelName: motel.name, benefitSummary: motel.clubBenefitSummary });
+                } catch (err) {
+                  Alert.alert('Error de ubicación', 'No se pudo obtener tu ubicación. Verificá los permisos de GPS.');
+                }
+              } else {
+                navigation.navigate('ClubSubscription');
+              }
+            }}
+          >
+            <Text style={styles.clubButtonText}>
+              {isClubMember ? 'Generar código' : 'Suscribirme al Club'}
+            </Text>
+          </TouchableOpacity>
+        </LinearGradient>
+      )}
+
       {/* Tabs controladas: evita reinicios del pager nativo en iOS/Fabric. */}
       <View style={styles.tabsContainer}>
         <MotelTabBar
@@ -578,5 +653,39 @@ const getStyles = (colors) => StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: colors.textBrandDark,
+  },
+  clubBanner: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 14,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  clubBannerContent: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  clubBannerText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    lineHeight: 18,
+  },
+  clubButton: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  clubButtonText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#b5547a',
+    letterSpacing: 0.2,
   },
 });

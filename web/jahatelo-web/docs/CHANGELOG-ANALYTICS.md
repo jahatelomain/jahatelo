@@ -89,12 +89,6 @@ const lastMonthMotels = await prisma.motel.count({
 
 #### 4. Revenue Potencial
 ```typescript
-const planPrices = {
-  BASIC: 0,          // Gratis
-  GOLD: 500000,   // 500k PYG/mes
-  DIAMOND: 1000000, // 1M PYG/mes
-};
-
 const planCounts = await prisma.motel.groupBy({
   by: ['plan'],
   where: { isActive: true },
@@ -217,19 +211,6 @@ const percentage = Math.round((count / totalActivePlans) * 100);
 | **Distribución de Planes** | (Count por plan / Total) × 100 | `Motel` activos agrupados por plan |
 
 ---
-
-## 🔢 Precios por Plan (Configurables)
-
-```typescript
-const planPrices = {
-  BASIC: 0,          // Plan gratuito
-  GOLD: 500000,   // ₲ 500.000/mes
-  DIAMOND: 1000000, // ₲ 1.000.000/mes
-};
-```
-
-**Nota:** Estos precios son ficticios y se pueden modificar en:
-- `app/admin/page.tsx` línea ~209
 
 ---
 

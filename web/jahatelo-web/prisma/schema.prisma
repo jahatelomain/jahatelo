@@ -236,7 +236,11 @@ model Motel {
   users          User[] // Usuarios administradores del motel
   analytics      MotelAnalytics[] // Eventos de analytics
   paymentHistory PaymentHistory[]
-  reports        MotelReport[]
+  reports            MotelReport[]
+  discountAgreement  MotelDiscountAgreement? // Acuerdo Jahatelo Club (nullable: no todos los moteles participan)
+
+  // Resumen cacheado del beneficio Club para mostrar en listados sin join
+  clubBenefitSummary String? // Ej: "30% OFF + BEBIDA GRATIS" · null = no participa en Club
 
   @@index([status, isActive, createdAt])
   @@index([status, isActive, city])
@@ -556,6 +560,7 @@ model User {
   assignedMotelReports    MotelReport[]     @relation("MotelReportAssignee")
   motelReportNotes        MotelReportNote[]
   visitorEvents           VisitorEvent[]
+  subscription            UserSubscription?
 
   @@index([email])
   @@index([provider, providerId])
@@ -823,6 +828,7 @@ model PromoCode {
   promoId    String
   code       String          @unique
   deviceId   String
+  userId     String?         // Jahatelo Club: vincula el código al usuario autenticado (opcional para promos no-Club)
   status     PromoCodeStatus @default(PENDING)
   redeemedAt DateTime?
   redeemedBy String?
@@ -832,6 +838,7 @@ model PromoCode {
   @@index([promoId, deviceId])
   @@index([code])
   @@index([promoId, status])
+  @@index([promoId, userId])
 }
 
 // ============================================
@@ -1107,4 +1114,69 @@ model VisitorEvent {
   @@index([sessionId, createdAt])
   @@index([userId, createdAt])
   @@index([event, createdAt])
+}
+
+// ============================================
+// JAHATELO CLUB — SUSCRIPCIÓN B2C
+// ============================================
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+  PAST_DUE
+}
+
+model UserSubscription {
+  id              String             @id @default(cuid())
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String             @unique // Un usuario = una suscripción activa a la vez
+  status          SubscriptionStatus @default(ACTIVE)
+  tier            String             @default("CLUB") // Reservado para futuros tiers; hoy solo "CLUB"
+  startedAt       DateTime           @default(now())
+  expiresAt       DateTime?          // Null = suscripción indefinida hasta cancelación
+  cancelledAt     DateTime?
+  paymentProvider String?            // "BANCARD" | "STRIPE" | etc.
+  externalId      String?            // ID de suscripción en el proveedor de pagos
+  lastPaymentAt   DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
+  @@index([externalId])
+}
+
+// ============================================
+// JAHATELO CLUB — ACUERDO DE DESCUENTO B2B
+// ============================================
+
+enum DiscountType {
+  PERCENTAGE_TOTAL    // % sobre consumo total
+  PERCENTAGE_ROOM     // % sobre habitaciones específicas
+  FIXED_AMOUNT        // Monto fijo de descuento
+  FREE_PRODUCT        // Producto/regalo gratis
+  COMBINED            // Combinación (descuento + regalo)
+}
+
+model MotelDiscountAgreement {
+  id                String       @id @default(cuid())
+  motel             Motel        @relation(fields: [motelId], references: [id], onDelete: Cascade)
+  motelId           String       @unique // Un acuerdo por motel
+  isActive          Boolean      @default(true)
+  discountType      DiscountType @default(PERCENTAGE_TOTAL)
+  discountValue     Float        // Porcentaje (20-50) o monto fijo en Gs.
+  benefitSummary    String       // Texto cacheado para UI: "30% OFF + BEBIDA GRATIS"
+  extraBenefit      String?      // Beneficio adicional opcional: "Bebida de cortesía"
+  validFrom         DateTime     @default(now())
+  validUntil        DateTime?    // Null = vigencia indefinida
+  agreedPlanPrice   Int?         // Precio fijo acordado del plan B2B (en Gs.) · PENDIENTE DEFINIR
+  originalPlanPrice Int?         // Precio original del plan antes del descuento B2B
+  notes             String?      // Notas internas de la negociación
+  createdBy         String?      // ID del superadmin que configuró el acuerdo
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([motelId, isActive])
+  @@index([isActive, validFrom, validUntil])
 }

@@ -13,21 +13,14 @@ import { getMotelPlanGlowTone, hasMotelPlanGlow } from '../constants/motelPlans'
 import MotelLogoHeart from './MotelLogoHeart';
 import { getMotelImageSource, hasRemoteMotelImage } from '../utils/mediaSource';
 import { PLAN_COLORS } from '../constants/theme';
+import { useTheme } from '../hooks/useTheme';
 import { resolveHomeSlides } from '../utils/homeRotation';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width * 0.75;
 const SPACING = 16;
 
-const COLORS = {
-  card: '#FFFFFF',
-  text: '#2E0338',
-  textMuted: '#6A5E6E',
-  overlay: 'rgba(0,0,0,0.55)',
-  accent: '#FF6B6B',
-  white: '#FFFFFF',
-  adAccent: '#FFA500',
-};
+
 
 const resolveImageUrl = (value) => {
   if (typeof value === 'string') {
@@ -61,6 +54,7 @@ const getMotelImageUrls = (motel) => {
 };
 
 const PromoCard = ({ motel, onPress, index, scrollX, iosScrollX, activeIndex, badgeLabel = 'PROMO', badgeIconName = 'pricetag' }) => {
+  const { colors } = useTheme();
   const imageUrls = getMotelImageUrls(motel);
   const imageKey = imageUrls.join('|');
   const [imageIndex, setImageIndex] = useState(0);
@@ -146,7 +140,7 @@ const PromoCard = ({ motel, onPress, index, scrollX, iosScrollX, activeIndex, ba
           </View>
         ) : null}
         <View style={styles.promoBadge}>
-          <Ionicons name={badgeIconName} size={14} color={COLORS.white} />
+          <Ionicons name={badgeIconName} size={14} color={colors.white} />
           <Text style={styles.promoBadgeText}>{badgeLabel}</Text>
         </View>
 
@@ -159,7 +153,7 @@ const PromoCard = ({ motel, onPress, index, scrollX, iosScrollX, activeIndex, ba
               {motel.nombre}
             </Text>
             <View style={styles.locationRow}>
-              <Ionicons name="location-outline" size={14} color={COLORS.white} />
+              <Ionicons name="location-outline" size={14} color={colors.white} />
               <Text style={styles.cardLocation} numberOfLines={1}>
                 {motel.ciudad}
               </Text>
@@ -187,6 +181,7 @@ const PromoCard = ({ motel, onPress, index, scrollX, iosScrollX, activeIndex, ba
 };
 
 const AdCard = ({ ad, onPress, index, scrollX, iosScrollX, activeIndex, onTrackView }) => {
+  const { colors } = useTheme();
   const viewTracked = useRef(false);
 
   useEffect(() => {
@@ -273,7 +268,7 @@ const AdCard = ({ ad, onPress, index, scrollX, iosScrollX, activeIndex, onTrackV
         >
           {/* Badge de Publicidad */}
           <View style={[styles.promoBadge, styles.adBadge]}>
-            <Ionicons name="megaphone" size={14} color={COLORS.white} />
+            <Ionicons name="megaphone" size={14} color={colors.white} />
             <Text style={styles.promoBadgeText}>PUBLICIDAD</Text>
           </View>
 
@@ -294,7 +289,7 @@ const AdCard = ({ ad, onPress, index, scrollX, iosScrollX, activeIndex, onTrackV
               {ad.linkUrl && (
                 <View style={styles.locationRow}>
                   <Text style={styles.adLink}>Ver más</Text>
-                  <Ionicons name="chevron-forward" size={14} color={COLORS.white} />
+                  <Ionicons name="chevron-forward" size={14} color={colors.white} />
                 </View>
               )}
             </View>
@@ -436,7 +431,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   sectionTitle: {
-    color: COLORS.text,
+    color: colors.text,
     fontSize: 22,
     fontWeight: '700',
     paddingHorizontal: 20,
@@ -491,14 +486,14 @@ const styles = StyleSheet.create({
     right: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.dangerSoft,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 20,
     gap: 4,
   },
   promoBadgeText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -516,7 +511,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cardTitle: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 18,
     fontWeight: '800',
     textShadowColor: 'rgba(0, 0, 0, 0.75)',
@@ -529,23 +524,23 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   cardLocation: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 13,
     fontWeight: '500',
     opacity: 0.95,
   },
   adBadge: {
-    backgroundColor: COLORS.adAccent,
+    backgroundColor: PLAN_COLORS.goldSoft,
   },
   adDescription: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 13,
     fontWeight: '400',
     opacity: 0.9,
     marginBottom: 4,
   },
   adLink: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 13,
     fontWeight: '600',
     opacity: 0.95,
