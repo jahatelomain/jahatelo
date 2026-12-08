@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } 
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { formatPrice } from '../../services/motelsApi';
 import { getAmenityIconConfig } from '../../constants/amenityIcons';
-import { COLORS } from '../../constants/theme';
+import { COLORS, PLAN_COLORS } from '../../constants/theme';
+import useTheme from '../../hooks/useTheme';
 import { PRICE_UPDATING_MESSAGE } from '../../constants/motelPrices';
 import * as Haptics from 'expo-haptics';
 import { shareRoom } from '../../utils/share';
@@ -236,6 +237,7 @@ export default function RoomsTab({
   onRefresh,
   embedded = false,
 }) {
+  const { colors } = useTheme();
   const { motel } = route.params || {};
 
   if (!motel || !motel.rooms || motel.rooms.length === 0) {
@@ -278,18 +280,18 @@ export default function RoomsTab({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
   },
   content: {
     padding: 16,
   },
   roomCard: {
-    backgroundColor: '#F9F9F9',
+    backgroundColor: colors.surfaceSubtle,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: colors.borderMuted,
   },
   roomHeader: {
     flexDirection: 'row',
@@ -301,20 +303,20 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#2A0038',
+    color: colors.textBrandDark,
   },
   shareButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+    backgroundColor: colors.primaryTint,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 8,
   },
   roomDescription: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textLight,
     marginBottom: 12,
     lineHeight: 20,
   },
@@ -325,9 +327,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   roomPriceLabel: {
-    fontSize: 14,
-    color: '#666',
-  },
+   fontSize: 14,
+   color: colors.textLight,
+   },
   roomPrice: {
     fontSize: 20,
     fontWeight: 'bold',
@@ -343,19 +345,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   dayRateBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(139, 92, 246, 0.08)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-    marginBottom: 4,
-  },
-  dayRateBadgeWeekend: {
-    backgroundColor: 'rgba(217, 119, 6, 0.08)',
-  },
+   flexDirection: 'row',
+   alignItems: 'center',
+   gap: 4,
+   alignSelf: 'flex-start',
+   backgroundColor: colors.primaryTint,
+   paddingHorizontal: 8,
+   paddingVertical: 3,
+   borderRadius: 999,
+   marginBottom: 4,
+   },
+   dayRateBadgeWeekend: {
+   backgroundColor: `${PLAN_COLORS.goldDark}14`,
+   },
   dayRateBadgeText: {
     fontSize: 11,
     fontWeight: '600',
@@ -365,31 +367,31 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   priceListRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    backgroundColor: '#F7F3FF',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-  },
-  priceListLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#3C1952',
-  },
+   flexDirection: 'row',
+   alignItems: 'center',
+   justifyContent: 'space-between',
+   gap: 10,
+   backgroundColor: colors.purpleSurface,
+   borderRadius: 10,
+   paddingHorizontal: 12,
+   paddingVertical: 9,
+   },
+   priceListLabel: {
+   fontSize: 12,
+   fontWeight: '700',
+   color: colors.purpleText,
+   },
   priceListValue: {
     fontSize: 14,
     fontWeight: '800',
     color: COLORS.primary,
   },
-  specificRates: { marginTop: 12, gap: 7, borderTopWidth: 1, borderTopColor: '#E9E1F0', paddingTop: 12 },
-  specificRatesTitle: { fontSize: 12, fontWeight: '700', color: '#54206B', marginBottom: 1 },
-  specificRateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: '#F7F3FF', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
+  specificRates: { marginTop: 12, gap: 7, borderTopWidth: 1, borderTopColor: colors.purpleBorder, paddingTop: 12 },
+  specificRatesTitle: { fontSize: 12, fontWeight: '700', color: colors.purpleMedium, marginBottom: 1 },
+  specificRateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: colors.purpleSurface, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
   specificRateContext: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  specificRateDays: { fontSize: 12, fontWeight: '700', color: '#3C1952' },
-  specificRateDuration: { marginTop: 1, fontSize: 11, color: '#765B83' },
+  specificRateDays: { fontSize: 12, fontWeight: '700', color: colors.purpleText },
+  specificRateDuration: { marginTop: 1, fontSize: 11, color: colors.purpleMuted },
   specificRateValue: { fontSize: 14, fontWeight: '800', color: COLORS.primary },
   // Amenities
   amenitiesSection: {
@@ -405,14 +407,14 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+    backgroundColor: colors.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tooltipText: {
     marginTop: 8,
     fontSize: 12,
-    color: '#555',
+    color: colors.grayDark,
     fontStyle: 'italic',
     lineHeight: 18,
   },
@@ -424,6 +426,6 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#666',
+    color: colors.textLight,
   },
 });

@@ -69,6 +69,37 @@ export const COLORS = {
   textTertiary: '#9C8BA5',
   brandSoft: '#F5E6FA',
   brandHighlight: '#FFE4F1',
+
+  // Brand secundario (Jahatelo Club rose)
+  brandSecondary: '#b5547a',
+  brandSecondaryLight: '#d4849f',
+
+  // Tints y overlays
+  primaryTint: 'rgba(139, 92, 246, 0.1)',
+  overlayLight: 'rgba(255, 255, 255, 0.9)',
+  overlayTinted: 'rgba(15, 10, 25, 0.66)',
+
+  // Notificaciones
+  notificationBg: '#FAF6FF',
+  notificationBorder: '#E8D5FF',
+  notificationIconBg: '#EEDFFF',
+  notificationMutedBg: '#F3F0F5',
+
+  // Purple (room rates / premium surfaces)
+  purpleSurface: '#F7F3FF',
+  purpleText: '#3C1952',
+  purpleMedium: '#54206B',
+  purpleMuted: '#765B83',
+  purpleBorder: '#E9E1F0',
+
+  // Textos adicionales
+  textDark: '#111827',
+  textDisabled: '#BBBBBB',
+
+  // Neutros adicionales
+  grayLighter: '#CCCCCC',
+  primaryLighter: '#D8B4FE',
+  surfaceDark: '#090B12',
 };
 
 export const SPACING = {
@@ -126,7 +157,11 @@ export const STATUS_COLORS = {
   warningSurface: '#FEF3C7',
   warningText: '#92400E',
   google: '#DB4437',
+  facebook: '#1877F2',
+  chatGreen: '#4CAF50',
   star: '#FFD700',
+  warningBorder: '#FCD34D',
+  errorSurface: '#FEE2E2',
 };
 
 export const PLAN_COLORS = {
@@ -138,6 +173,8 @@ export const PLAN_COLORS = {
   diamondLight: '#BAE6FD',
   diamondDark: '#0EA5E9',
   diamondSoft: '#7DD3FC',
+  goldBorder: '#FFE5B4',
+  goldSurface: '#FFF3DB',
 };
 
 export const DARK_SURFACES = {
@@ -201,6 +238,37 @@ export const DARK_SURFACES = {
   textTertiary: '#9B8DB0',
   brandSoft: '#2D1535',
   brandHighlight: '#3D1530',
+
+  // Brand secundario (Jahatelo Club rose — mismo valor, contraste suficiente en dark)
+  brandSecondary: '#b5547a',
+  brandSecondaryLight: '#d4849f',
+
+  // Tints y overlays
+  primaryTint: 'rgba(168, 85, 247, 0.15)',
+  overlayLight: 'rgba(255, 255, 255, 0.9)',
+  overlayTinted: 'rgba(15, 10, 25, 0.66)',
+
+  // Notificaciones
+  notificationBg: '#1A1025',
+  notificationBorder: '#3D2650',
+  notificationIconBg: '#2D1535',
+  notificationMutedBg: '#150D1E',
+
+  // Purple (room rates / premium surfaces)
+  purpleSurface: '#2D1535',
+  purpleText: '#E9D5FF',
+  purpleMedium: '#C084FC',
+  purpleMuted: '#9B8DB0',
+  purpleBorder: '#3D2650',
+
+  // Textos adicionales
+  textDark: '#F3F4F6',
+  textDisabled: '#4B5563',
+
+  // Neutros adicionales
+  grayLighter: '#3D2650',
+  primaryLighter: '#C084FC',
+  surfaceDark: '#0A0610',
 };
 
 export default {

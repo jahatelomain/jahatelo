@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, RefreshControl, AccessibilityInfo } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import Animated, {
   cancelAnimation,
 } from '../utils/reanimatedCompat';
 import { useFavorites } from '../hooks/useFavorites';
+import { useOnlineRetry } from '../hooks/useOnlineRetry';
 import { fetchMotelBySlug } from '../services/motelsApi';
 import MotelCard from '../components/MotelCard';
 import { COLORS } from '../constants/theme';
@@ -23,6 +24,19 @@ export default function FavoritesScreen() {
   const [favoriteMotels, setFavoriteMotels] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  // Resiliencia offline: reintentar carga al volver a tener conexión
+  useOnlineRetry(() => {
+    loadFavorites();
+  });
+
+  // Detectar preferencia de reducción de movimiento
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      setReduceMotion(enabled);
+    });
+  }, []);
 
   // Recargar favoritos frescos del servidor cada vez que la pantalla se enfoca
   useFocusEffect(
@@ -35,6 +49,10 @@ export default function FavoritesScreen() {
   const heartScale = useSharedValue(1);
 
   useEffect(() => {
+    if (reduceMotion) {
+      heartScale.value = 1;
+      return;
+    }
     // Beating heart animation
     heartScale.value = withRepeat(
       withSequence(
@@ -45,7 +63,7 @@ export default function FavoritesScreen() {
       false
     );
     return () => cancelAnimation(heartScale);
-  }, [heartScale]);
+  }, [heartScale, reduceMotion]);
 
   // Cargar datos completos de favoritos si faltan campos
   useEffect(() => {

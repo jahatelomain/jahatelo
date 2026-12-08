@@ -6,6 +6,7 @@ import { useToast } from '@/contexts/ToastContext';
 import AccessProfilesPanel from '@/components/admin/AccessProfilesPanel';
 import LocationCatalogPanel from '@/components/admin/LocationCatalogPanel';
 import { AdminPageHeader } from '@/components/admin/AdminUi';
+import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
 
 type TabId = 'varios' | 'perfiles' | 'ubicaciones';
 
@@ -14,6 +15,8 @@ export default function ConfiguracionPage() {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabId>('varios');
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
+  const [settingsInitialized, setSettingsInitialized] = useState(true);
   const [saving, setSaving] = useState(false);
   const [ageGateEnabled, setAgeGateEnabled] = useState(false);
   const [appMinimumVersion, setAppMinimumVersion] = useState('1.0.0');
@@ -38,10 +41,14 @@ export default function ConfiguracionPage() {
   }, [router]);
 
   const fetchSettings = useCallback(async () => {
+    setLoading(true);
+    setFetchError(false);
     try {
       const response = await fetch('/api/admin/settings');
       if (response.ok) {
         const data = await response.json();
+        const hasSettings = !!data.settings && Object.keys(data.settings).length > 0;
+        setSettingsInitialized(hasSettings);
         // Cargar el valor de age_gate_enabled
         const ageGateValue = data.settings?.age_gate_enabled?.value;
         setAgeGateEnabled(ageGateValue === 'true');
@@ -51,10 +58,12 @@ export default function ConfiguracionPage() {
         setIosStoreUrl(data.settings?.app_ios_store_url?.value || '');
         setAndroidStoreUrl(data.settings?.app_android_store_url?.value || 'https://play.google.com/store/apps/details?id=app.jahatelo.mobile');
       } else {
+        setFetchError(true);
         toast.error('Error al cargar configuraciones');
       }
     } catch (error) {
       console.error('Error fetching settings:', error);
+      setFetchError(true);
       toast.error('Error al conectar con el servidor');
     } finally {
       setLoading(false);
@@ -98,9 +107,49 @@ export default function ConfiguracionPage() {
   };
 
   if (loading) {
+    return <AdminPageSkeleton variant="form" />;
+  }
+
+  if (fetchError) {
     return (
-      <div className="flex items-center justify-center min-h-96">
-        <div className="text-slate-500">Cargando configuración...</div>
+      <div className="space-y-6">
+        <AdminPageHeader title="Ajustes Generales" description="Configura opciones generales de la plataforma" />
+        <div className="bg-white rounded-xl border border-red-200 p-12 text-center shadow-sm">
+          <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-2xl" aria-hidden>
+            ⚠️
+          </span>
+          <h3 className="mb-2 text-lg font-semibold text-slate-900">No se pudo cargar la configuración</h3>
+          <p className="mb-6 text-sm text-slate-500">Verificá tu conexión o intentá nuevamente en unos segundos.</p>
+          <button
+            type="button"
+            onClick={() => void fetchSettings()}
+            className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2"
+          >
+            Reintentar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!settingsInitialized) {
+    return (
+      <div className="space-y-6">
+        <AdminPageHeader title="Ajustes Generales" description="Configura opciones generales de la plataforma" />
+        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-sm">
+          <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-2xl" aria-hidden>
+            ⚙️
+          </span>
+          <h3 className="mb-2 text-lg font-semibold text-slate-900">Configuración no inicializada</h3>
+          <p className="mb-6 text-sm text-slate-500">Creá la configuración inicial para habilitar las opciones de la plataforma.</p>
+          <button
+            type="button"
+            onClick={() => void fetchSettings()}
+            className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:ring-offset-2"
+          >
+            Inicializar configuración
+          </button>
+        </div>
       </div>
     );
   }

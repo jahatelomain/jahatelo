@@ -28,6 +28,7 @@ import * as Haptics from 'expo-haptics';
 import { COLORS } from '../constants/theme';
 import { fetchCities, fetchMotels, searchAndFilterMotels } from '../services/motelsApi';
 import { useAdvertisements } from '../hooks/useAdvertisements';
+import { useOnlineRetry } from '../hooks/useOnlineRetry';
 import { mixAdvertisements } from '../utils/mixAdvertisements';
 import { calculateDistance } from '../utils/location';
 import AdDetailModal from '../components/AdDetailModal';
@@ -259,6 +260,11 @@ export default function CitySelectorScreen({ route, navigation }) {
   const mode = route?.params?.mode || 'motels';
   const useProvidedMotels = route?.params?.useProvidedMotels || mode === 'promos';
   const [cities, setCities] = useState([]);
+
+  // Resiliencia offline: reintentar carga al volver a tener conexión
+  useOnlineRetry(() => {
+    loadCities({ initial: false });
+  });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);

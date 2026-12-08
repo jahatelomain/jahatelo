@@ -22,6 +22,8 @@ import PromoHistoryScreen from '../screens/PromoHistoryScreen';
 import RecommendMotelScreen from '../screens/RecommendMotelScreen';
 import ReportMotelScreen from '../screens/ReportMotelScreen';
 import WhatsappOtpScreen from '../screens/WhatsappOtpScreen';
+import ClubSubscriptionScreen from '../screens/ClubSubscriptionScreen';
+import ClubGenerateCodeScreen from '../screens/ClubGenerateCodeScreen';
 
 // iOS 26 + Fabric puede abortar al reciclar una pantalla nativa después del
 // React Native Screens habilitado con Nueva Arquitectura activa.
@@ -58,6 +60,8 @@ export default function RootNavigation() {
       <Stack.Screen name="CitySelector" component={CitySelectorScreen} />
       <Stack.Screen name="CityMotels" component={CityMotelsScreen} />
       <Stack.Screen name="WhatsappOtp" component={WhatsappOtpScreen} />
+      <Stack.Screen name="ClubSubscription" component={ClubSubscriptionScreen} />
+      <Stack.Screen name="ClubGenerateCode" component={ClubGenerateCodeScreen} />
     </Stack.Navigator>
   );
 }

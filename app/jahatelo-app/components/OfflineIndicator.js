@@ -1,18 +1,30 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, Animated, AccessibilityInfo } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
+import useTheme from '../hooks/useTheme';
 
 /**
  * Componente que muestra un banner cuando no hay conexión a internet
  */
 export default function OfflineIndicator() {
+  const { colors } = useTheme();
   const { isOnline } = useNetworkStatus();
   const slideAnim = useRef(new Animated.Value(-60)).current;
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
+    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => listener?.remove?.();
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      slideAnim.setValue(isOnline ? -60 : 0);
+      return;
+    }
     if (!isOnline) {
-      // Mostrar banner deslizándolo hacia abajo
       Animated.spring(slideAnim, {
         toValue: 0,
         tension: 50,
@@ -20,27 +32,27 @@ export default function OfflineIndicator() {
         useNativeDriver: true,
       }).start();
     } else {
-      // Ocultar banner deslizándolo hacia arriba
       Animated.timing(slideAnim, {
         toValue: -60,
         duration: 300,
         useNativeDriver: true,
       }).start();
     }
-  }, [isOnline, slideAnim]);
+  }, [isOnline, slideAnim, reduceMotion]);
 
   return (
     <Animated.View
-      style={[
-        styles.container,
-        {
-          transform: [{ translateY: slideAnim }],
-        },
-      ]}
+     style={[
+     styles.container,
+     {
+     backgroundColor: colors.dangerSoft,
+     transform: [{ translateY: slideAnim }],
+     },
+     ]}
     >
       <View style={styles.content}>
-        <Ionicons name="cloud-offline" size={20} color="#FFF" />
-        <Text style={styles.text}>Sin conexión - Modo offline</Text>
+        <Ionicons name="cloud-offline" size={20} color={colors.white} />
+        <Text style={[styles.text, { color: colors.white }]}>Sin conexión - Modo offline</Text>
       </View>
     </Animated.View>
   );
@@ -52,7 +64,6 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#FF6B6B',
     zIndex: 9999,
     elevation: 999,
   },
@@ -65,7 +76,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   text: {
-    color: '#FFF',
     fontSize: 14,
     fontWeight: '600',
   },

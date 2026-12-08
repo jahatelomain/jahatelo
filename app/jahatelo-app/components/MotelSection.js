@@ -2,21 +2,17 @@ import { useNavigation } from '@react-navigation/native';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import MotelCard from './MotelCard';
 import MotelCardSmall from './MotelCardSmall';
-
-const COLORS = {
-  card: '#FFFFFF',
-  primary: '#FF2E93',
-  text: '#2E0338',
-};
+import useTheme from '../hooks/useTheme';
 
 export default function MotelSection({
-  title,
-  data = [],
-  ctaText,
-  ctaOnPress,
-  type = 'small', // 'small' | 'large'
+ title,
+ data = [],
+ ctaText,
+ ctaOnPress,
+ type = 'small', // 'small' | 'large'
 }) {
-  const navigation = useNavigation();
+ const { colors } = useTheme();
+ const navigation = useNavigation();
 
   if (!data.length) {
     return null;
@@ -30,12 +26,12 @@ export default function MotelSection({
   };
 
   return (
-    <View style={[styles.container, type === 'small' && styles.cardBackground]}>
+    <View style={[styles.container, type === 'small' && { ...styles.cardBackground, backgroundColor: colors.card }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
         {ctaText && (
-          <TouchableOpacity onPress={ctaOnPress} style={styles.ctaButton}>
-            <Text style={styles.ctaText}>{ctaText}</Text>
+          <TouchableOpacity onPress={ctaOnPress} style={[styles.ctaButton, { backgroundColor: colors.brandHighlight }]}>
+            <Text style={[styles.ctaText, { color: colors.accent }]}>{ctaText}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -67,36 +63,32 @@ export default function MotelSection({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: 24,
-  },
-  cardBackground: {
-    backgroundColor: COLORS.card,
-    borderRadius: 16,
-    paddingVertical: 20,
-    marginHorizontal: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    marginBottom: 16,
-  },
-  title: {
-    color: COLORS.text,
-    fontSize: 22,
-    fontWeight: '700',
-  },
-  ctaButton: {
-    backgroundColor: '#FCE8EE',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  ctaText: {
-    color: COLORS.primary,
-    fontSize: 14,
-    fontWeight: '600',
-  },
+ container: {
+ marginBottom: 24,
+ },
+ cardBackground: {
+ borderRadius: 16,
+ paddingVertical: 20,
+ marginHorizontal: 20,
+ },
+ header: {
+ flexDirection: 'row',
+ alignItems: 'center',
+ justifyContent: 'space-between',
+ paddingHorizontal: 20,
+ marginBottom: 16,
+ },
+ title: {
+ fontSize: 22,
+ fontWeight: '700',
+ },
+ ctaButton: {
+ paddingHorizontal: 14,
+ paddingVertical: 8,
+ borderRadius: 20,
+ },
+ ctaText: {
+ fontSize: 14,
+ fontWeight: '600',
+ },
 });

@@ -4,14 +4,16 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { formatPrice } from '../../services/motelsApi';
 import { getAmenityIconConfig } from '../../constants/amenityIcons';
-import { COLORS } from '../../constants/theme';
+import { COLORS, STATUS_COLORS } from '../../constants/theme';
+import useTheme from '../../hooks/useTheme';
 import { PRICE_UPDATING_MESSAGE } from '../../constants/motelPrices';
 import { normalizeMotelPlan, MOTEL_PLANS } from '../../constants/motelPlans';
 import { getGoogleMapsExternalUrl } from '../../utils/googleMaps';
 import { trackMapClick } from '../../services/analyticsService';
 
 export default function DetailsTab({ route, refreshing, onRefresh, embedded = false }) {
-  const { motel } = route.params || {};
+ const { colors } = useTheme();
+ const { motel } = route.params || {};
   const [showAmenitiesSheet, setShowAmenitiesSheet] = useState(false);
   const isFreePlan = normalizeMotelPlan(motel?.plan) === MOTEL_PLANS.FREE;
 
@@ -278,69 +280,69 @@ const styles = StyleSheet.create({
     color: '#999',
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#2A0038',
-    marginBottom: 12,
-  },
-  scheduleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-  },
-  scheduleDay: {
-    fontSize: 14,
-    color: '#333',
-    fontWeight: '500',
-  },
-  scheduleTime: {
-    fontSize: 14,
-    color: '#666',
-  },
-  amenitiesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    backgroundColor: '#F5F5F5',
-    padding: 16,
-    borderRadius: 12,
-  },
-  amenityCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: 'rgba(139, 92, 246, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#2A0038',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-  },
-  whatsappButton: {
-    backgroundColor: '#25D366',
-  },
-  actionButtonText: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginLeft: 12,
-  },
+   fontSize: 14,
+   fontWeight: 'bold',
+   color: colors.textBrandDark,
+   marginBottom: 12,
+   },
+   scheduleRow: {
+   flexDirection: 'row',
+   justifyContent: 'space-between',
+   paddingVertical: 6,
+   borderBottomWidth: 1,
+   borderBottomColor: colors.divider,
+   },
+   scheduleDay: {
+   fontSize: 14,
+   color: colors.text,
+   fontWeight: '500',
+   },
+   scheduleTime: {
+   fontSize: 14,
+   color: colors.textLight,
+   },
+   amenitiesGrid: {
+   flexDirection: 'row',
+   flexWrap: 'wrap',
+   gap: 12,
+   backgroundColor: colors.surfaceMuted,
+   padding: 16,
+   borderRadius: 12,
+   },
+   amenityCircle: {
+   width: 46,
+   height: 46,
+   borderRadius: 23,
+   backgroundColor: colors.primaryTint,
+   alignItems: 'center',
+   justifyContent: 'center',
+   },
+   actionButton: {
+   flexDirection: 'row',
+   alignItems: 'center',
+   justifyContent: 'center',
+   backgroundColor: colors.textBrandDark,
+   padding: 16,
+   borderRadius: 12,
+   marginBottom: 12,
+   },
+   whatsappButton: {
+   backgroundColor: STATUS_COLORS.whatsapp,
+   },
+   actionButtonText: {
+   fontSize: 14,
+   fontWeight: 'bold',
+   color: colors.white,
+   marginLeft: 12,
+   },
   sheetContainer: {
     flex: 1,
     justifyContent: 'flex-end',
   },
   sheetBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-  },
+   ...StyleSheet.absoluteFillObject,
+   backgroundColor: colors.overlay,
+   },
   sheet: {
     backgroundColor: COLORS.white,
     borderTopLeftRadius: 20,

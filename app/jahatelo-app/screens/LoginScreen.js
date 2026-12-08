@@ -15,12 +15,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import { getApiRoot } from '../services/apiBaseUrl';
-import { COLORS, TOUCH_TARGET } from '../constants/theme';
+import { COLORS, TOUCH_TARGET, STATUS_COLORS } from '../constants/theme';
+import useTheme from '../hooks/useTheme';
 import { useGoogleAuth, isGoogleConfigured } from '../services/googleAuthService';
 import { useFacebookAuth, isFacebookLoginEnabled } from '../services/facebookAuthService';
 import { showErrorMessage, showSuccessMessage } from '../utils/appFeedback';
 
 export default function LoginScreen({ navigation }) {
+  const { colors } = useTheme();
   const { login, loginWithOAuth, isLoading: authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -323,7 +325,7 @@ export default function LoginScreen({ navigation }) {
             {/* Banner de email no verificado */}
             {needsVerification && (
               <View style={styles.verificationBanner}>
-                <Ionicons name="mail-outline" size={18} color="#B45309" />
+                <Ionicons name="mail-outline" size={18} color={STATUS_COLORS.warningDark} />
                 <Text style={styles.verificationBannerText}>
                   Tu email no está verificado. Revisá tu bandeja de entrada.
                 </Text>
@@ -371,7 +373,7 @@ export default function LoginScreen({ navigation }) {
                 accessibilityRole="button"
                 accessibilityLabel="Continuar con Google"
               >
-                <Ionicons name="logo-google" size={22} color="#DB4437" />
+                <Ionicons name="logo-google" size={22} color={STATUS_COLORS.google} />
                 <Text style={styles.socialButtonText}>Continuar con Google</Text>
               </TouchableOpacity>
               {isFacebookLoginEnabled() && (
@@ -382,7 +384,7 @@ export default function LoginScreen({ navigation }) {
                   accessibilityRole="button"
                   accessibilityLabel="Continuar con Facebook"
                 >
-                  <Ionicons name="logo-facebook" size={22} color="#1877F2" />
+                  <Ionicons name="logo-facebook" size={22} color={STATUS_COLORS.facebook} />
                   <Text style={styles.socialButtonText}>Continuar con Facebook</Text>
                 </TouchableOpacity>
               )}
@@ -393,7 +395,7 @@ export default function LoginScreen({ navigation }) {
                 accessibilityRole="button"
                 accessibilityLabel="Continuar con SMS"
               >
-                <Ionicons name="chatbubble-ellipses-outline" size={22} color="#4CAF50" />
+                <Ionicons name="chatbubble-ellipses-outline" size={22} color={STATUS_COLORS.chatGreen} />
                 <Text style={styles.socialButtonText}>Continuar con SMS</Text>
               </TouchableOpacity>
             </View>
@@ -520,34 +522,34 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   verificationBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#FCD34D',
-    padding: 12,
-    marginBottom: 12,
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  verificationBannerText: {
-    flex: 1,
-    fontSize: 13,
-    color: '#92400E',
-    lineHeight: 18,
-  },
-  resendVerifButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: '#B45309',
-    borderRadius: 6,
-  },
-  resendVerifText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '700',
-  },
+   flexDirection: 'row',
+   alignItems: 'center',
+   backgroundColor: STATUS_COLORS.warningSurface,
+   borderRadius: 10,
+   borderWidth: 1,
+   borderColor: STATUS_COLORS.warningBorder,
+   padding: 12,
+   marginBottom: 12,
+   gap: 8,
+   flexWrap: 'wrap',
+   },
+   verificationBannerText: {
+   flex: 1,
+   fontSize: 13,
+   color: STATUS_COLORS.warningText,
+   lineHeight: 18,
+   },
+   resendVerifButton: {
+   paddingHorizontal: 10,
+   paddingVertical: 4,
+   backgroundColor: STATUS_COLORS.warningDark,
+   borderRadius: 6,
+   },
+   resendVerifText: {
+   color: COLORS.white,
+   fontSize: 12,
+   fontWeight: '700',
+   },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
