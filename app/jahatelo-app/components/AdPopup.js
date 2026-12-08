@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES } from '../constants/theme';
+import useTheme from '../hooks/useTheme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const POPUP_WIDTH = Math.min(SCREEN_WIDTH * 0.9, 400);
@@ -23,6 +24,7 @@ const POPUP_WIDTH = Math.min(SCREEN_WIDTH * 0.9, 400);
  * Se muestra al abrir la app si hay anuncios de tipo POPUP_HOME
  */
 export default function AdPopup({ ads = [], visible, onClose, onTrackView, onTrackClick }) {
+  const { colors } = useTheme();
   const [index, setIndex] = useState(0);
   const viewed = useRef(new Set());
   const ad = ads[index];
@@ -180,11 +182,11 @@ export default function AdPopup({ ads = [], visible, onClose, onTrackView, onTra
               {ads.length > 1 && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20, marginTop: 12 }}>
                   <TouchableOpacity accessibilityLabel="Anuncio anterior" onPress={() => setIndex((current) => (current - 1 + ads.length) % ads.length)}>
-                    <Ionicons name="chevron-back" size={28} color={COLORS.primary} />
+                    <Ionicons name="chevron-back" size={28} color={colors.primary} />
                   </TouchableOpacity>
                   <Text accessibilityLiveRegion="polite" style={styles.description}>{index + 1} / {ads.length}</Text>
                   <TouchableOpacity accessibilityLabel="Anuncio siguiente" onPress={() => setIndex((current) => (current + 1) % ads.length)}>
-                    <Ionicons name="chevron-forward" size={28} color={COLORS.primary} />
+                    <Ionicons name="chevron-forward" size={28} color={colors.primary} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -232,7 +234,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: COLORS.overlay,
     justifyContent: 'center',
     alignItems: 'center',
   },

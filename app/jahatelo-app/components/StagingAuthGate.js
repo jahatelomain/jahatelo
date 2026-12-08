@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { COLORS } from '../constants/theme';
+import useTheme from '../hooks/useTheme';
 import {
   clearStoredStagingCredentials,
   installStagingFetchInterceptor,
@@ -20,6 +22,7 @@ import {
 } from '../services/stagingAuthService';
 
 export default function StagingAuthGate({ children }) {
+  const { colors } = useTheme();
   const [authChecked, setAuthChecked] = useState(false);
   const [authReady, setAuthReady] = useState(!isStagingEnvironment());
   const [user, setUser] = useState('');
@@ -86,7 +89,7 @@ export default function StagingAuthGate({ children }) {
       <View style={styles.root}>
         <SafeAreaProvider>
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#822DE2" />
+            <ActivityIndicator size="large" color={COLORS.primary} />
             <Text style={styles.loadingText}>Inicializando app...</Text>
           </View>
         </SafeAreaProvider>
@@ -111,7 +114,7 @@ export default function StagingAuthGate({ children }) {
                 contextMenuHidden={false}
                 selectTextOnFocus
                 placeholder="Usuario"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={colors.textDisabled}
                 style={styles.input}
                 value={user}
                 onChangeText={setUser}
@@ -124,7 +127,7 @@ export default function StagingAuthGate({ children }) {
                   selectTextOnFocus
                   secureTextEntry={!showPass}
                   placeholder="Contraseña"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={colors.textDisabled}
                   style={styles.passwordInput}
                   value={pass}
                   onChangeText={setPass}
@@ -153,7 +156,7 @@ export default function StagingAuthGate({ children }) {
                 accessibilityLabel="Entrar al entorno staging"
               >
                 {loading ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={COLORS.white} />
                 ) : (
                   <Text style={styles.buttonText}>Entrar</Text>
                 )}
@@ -170,18 +173,18 @@ export default function StagingAuthGate({ children }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  screen: { flex: 1, backgroundColor: '#F4F4F5', justifyContent: 'center', paddingHorizontal: 20 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, gap: 10 },
-  title: { fontSize: 24, fontWeight: '700', color: '#111827' },
-  subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: '#111827' },
-  passwordRow: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, overflow: 'hidden' },
-  passwordInput: { flex: 1, paddingVertical: 12, color: '#111827' },
-  passwordToggle: { paddingHorizontal: 12, paddingVertical: 12, backgroundColor: '#F9FAFB', borderLeftWidth: 1, borderLeftColor: '#E5E7EB' },
-  passwordToggleText: { color: '#374151', fontSize: 13, fontWeight: '600' },
-  button: { marginTop: 6, backgroundColor: '#822DE2', borderRadius: 10, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  error: { color: '#DC2626', fontSize: 13 },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF', gap: 10 },
-  loadingText: { color: '#6B7280' },
+  screen: { flex: 1, backgroundColor: COLORS.surfaceSubtle, justifyContent: 'center', paddingHorizontal: 20 },
+  card: { backgroundColor: COLORS.white, borderRadius: 16, padding: 20, gap: 10 },
+  title: { fontSize: 24, fontWeight: '700', color: COLORS.textDark },
+  subtitle: { fontSize: 14, color: COLORS.textMuted, marginBottom: 8 },
+  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: COLORS.textDark },
+  passwordRow: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 10, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, overflow: 'hidden' },
+  passwordInput: { flex: 1, paddingVertical: 12, color: COLORS.textDark },
+  passwordToggle: { paddingHorizontal: 12, paddingVertical: 12, backgroundColor: COLORS.surfaceMuted, borderLeftWidth: 1, borderLeftColor: COLORS.border },
+  passwordToggleText: { color: COLORS.grayDark, fontSize: 13, fontWeight: '600' },
+  button: { marginTop: 6, backgroundColor: COLORS.primary, borderRadius: 10, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  error: { color: COLORS.error, fontSize: 13 },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.white, gap: 10 },
+  loadingText: { color: COLORS.textMuted },
 });

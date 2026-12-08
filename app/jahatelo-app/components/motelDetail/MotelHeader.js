@@ -2,9 +2,11 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { SlideInUp } from '../../utils/reanimatedCompat';
-import { COLORS, TOUCH_TARGET } from '../../constants/theme';
+import { COLORS, STATUS_COLORS, TOUCH_TARGET } from '../../constants/theme';
+import useTheme from '../../hooks/useTheme';
 
 export default function MotelHeader({ motel, onCall, onWhatsApp, onShare }) {
+  const { colors } = useTheme();
   const phone = motel.contact?.phone;
   const whatsapp = motel.contact?.whatsapp;
 
@@ -27,7 +29,7 @@ export default function MotelHeader({ motel, onCall, onWhatsApp, onShare }) {
           <Ionicons
             name="call"
             size={16}
-            color={phone ? COLORS.primary : COLORS.muted}
+            color={phone ? colors.primary : colors.muted}
           />
         </TouchableOpacity>
 
@@ -39,7 +41,7 @@ export default function MotelHeader({ motel, onCall, onWhatsApp, onShare }) {
             accessibilityRole="button"
             accessibilityLabel="Contactar por WhatsApp"
           >
-            <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
+            <Ionicons name="logo-whatsapp" size={16} color={STATUS_COLORS.whatsapp} />
           </TouchableOpacity>
         ) : null}
 
@@ -50,7 +52,7 @@ export default function MotelHeader({ motel, onCall, onWhatsApp, onShare }) {
           accessibilityRole="button"
           accessibilityLabel="Compartir motel"
         >
-          <Ionicons name="share-social-outline" size={16} color={COLORS.primary} />
+          <Ionicons name="share-social-outline" size={16} color={colors.primary} />
         </TouchableOpacity>
       </View>
     </Animated.View>
@@ -64,9 +66,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
+    borderBottomColor: COLORS.borderMuted,
   },
   headerInfo: {
     flex: 1,
@@ -74,11 +76,11 @@ const styles = StyleSheet.create({
   motelName: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#2A0038',
+    color: COLORS.textBrandDark,
   },
   motelLocation: {
     fontSize: 13,
-    color: '#666',
+    color: COLORS.textLight,
     marginTop: 2,
   },
   contactButtons: {
@@ -89,11 +91,11 @@ const styles = StyleSheet.create({
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
     borderRadius: TOUCH_TARGET / 2,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: COLORS.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
   contactButtonDisabled: {
-    backgroundColor: '#E5E5E5',
+    backgroundColor: COLORS.borderMuted,
   },
 });

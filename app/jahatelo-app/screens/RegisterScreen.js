@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
-import { COLORS, STATUS_COLORS, TOUCH_TARGET } from '../constants/theme';
+import { COLORS, STATUS_COLORS } from '../constants/theme';
 import { showMessage } from '../utils/appFeedback';
 import { trackVisitor } from '../services/analyticsService';
 import { useGoogleAuth } from '../services/googleAuthService';
@@ -367,7 +367,7 @@ export default function RegisterScreen({ navigation }) {
                   accessibilityRole="button"
                   accessibilityLabel="Continuar con Facebook"
                 >
-                  <Ionicons name="logo-facebook" size={22} color="#1877F2" />
+                  <Ionicons name="logo-facebook" size={22} color={STATUS_COLORS.facebook} />
                   <Text style={styles.socialButtonText}>Continuar con Facebook</Text>
                 </TouchableOpacity>
               )}

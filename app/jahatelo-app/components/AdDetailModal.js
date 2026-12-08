@@ -19,7 +19,8 @@ import Animated, {
   withTiming,
 } from '../utils/reanimatedCompat';
 import * as Haptics from 'expo-haptics';
-import { COLORS, TOUCH_TARGET } from '../constants/theme';
+import { COLORS, PLAN_COLORS } from '../constants/theme';
+import useTheme from '../hooks/useTheme';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const MODAL_HEIGHT = SCREEN_HEIGHT * 0.7;
@@ -29,6 +30,7 @@ const MODAL_HEIGHT = SCREEN_HEIGHT * 0.7;
  * Muestra imagen grande y toda la información del anuncio
  */
 export default function AdDetailModal({ visible, ad, onClose, onTrackClick }) {
+  const { colors } = useTheme();
   const translateY = useSharedValue(MODAL_HEIGHT);
   const backdropOpacity = useSharedValue(0);
 
@@ -118,13 +120,13 @@ export default function AdDetailModal({ visible, ad, onClose, onTrackClick }) {
               />
             ) : (
               <View style={styles.imagePlaceholder}>
-                <Ionicons name="image-outline" size={64} color={COLORS.muted} />
+                <Ionicons name="image-outline" size={64} color={colors.muted} />
               </View>
             )}
 
             {/* Gradiente overlay */}
             <LinearGradient
-              colors={['transparent', 'rgba(0,0,0,0.7)']}
+              colors={['transparent', COLORS.overlay]}
               style={styles.imageGradient}
             />
 
@@ -190,7 +192,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: COLORS.overlay,
   },
   modal: {
     height: MODAL_HEIGHT,
@@ -198,7 +200,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -233,12 +235,12 @@ const styles = StyleSheet.create({
     left: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFA500',
+    backgroundColor: PLAN_COLORS.gold,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
     gap: 6,
-    shadowColor: '#000',
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
@@ -257,10 +259,10 @@ const styles = StyleSheet.create({
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
     borderRadius: TOUCH_TARGET / 2,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: COLORS.overlay,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,

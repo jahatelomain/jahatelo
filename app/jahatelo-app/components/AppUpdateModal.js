@@ -64,7 +64,7 @@ export default function AppUpdateModal() {
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(15, 10, 25, 0.66)' },
+  overlay: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: COLORS.overlayTinted },
   card: { borderRadius: 24, padding: 24, backgroundColor: COLORS.white, alignItems: 'center' },
   iconWrap: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.accentLight },
   title: { marginTop: 18, fontSize: 23, fontWeight: '800', color: COLORS.text, textAlign: 'center' },
