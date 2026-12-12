@@ -648,14 +648,14 @@ export default async function AdminDashboard() {
               <p className="text-xs text-slate-500 mt-1">Los 5 moteles más recientes del sistema</p>
             </div>
             <Link
-              href="/admin/motels"
-              className="inline-flex items-center gap-1 text-purple-600 hover:text-purple-700 font-medium text-sm px-4 py-2 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
-            >
-              Ver todos
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
+                    href="/admin/motels"
+                    className="inline-flex items-center gap-1 text-purple-600 hover:text-purple-700 font-medium text-sm px-4 py-2 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all"
+                  >
+                    Ver todos
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
           </div>
         </div>
         <div className="overflow-x-auto">

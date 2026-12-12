@@ -822,14 +822,14 @@ export default function MotelsAdminPage() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm min-w-[120px]">
                     <div className="flex items-center gap-2">
                       <Link
-                        href={`/admin/motels/${motel.id}`}
-                        className="inline-flex items-center gap-1 rounded-full bg-purple-600 text-white px-3 py-1.5 text-xs font-semibold shadow-sm shadow-purple-200 hover:bg-purple-700 transition-colors"
-                      >
-                        Editar
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
-                      </Link>
+                       href={`/admin/motels/${motel.id}`}
+                       className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-purple-600 text-white shadow-sm hover:bg-purple-700 hover:shadow-md transition-all"
+                       title="Editar motel"
+                       >
+                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                       </svg>
+                       </Link>
                     </div>
                   </td>
                 </tr>

@@ -170,14 +170,19 @@ body {
   background: var(--admin-surface-soft);
 }
 
-/* Cards y contenedores blancos: borde sutil + sombra mínima */
+/* Cards y contenedores blancos: borde definido + sombra sutil */
 .admin-theme .admin-main-canvas .bg-white {
-  border-color: var(--admin-border) !important;
-  box-shadow: var(--admin-shadow-sm);
+ border-color: var(--admin-border) !important;
+ box-shadow: var(--admin-shadow-card);
+ transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+.admin-theme .admin-main-canvas .bg-white:hover {
+ box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .admin-theme .admin-main-canvas .bg-slate-50 {
-  background-color: var(--admin-surface-soft) !important;
+ background-color: var(--admin-surface-soft) !important;
 }
 
 /* Bordes neutros en todo el panel */
