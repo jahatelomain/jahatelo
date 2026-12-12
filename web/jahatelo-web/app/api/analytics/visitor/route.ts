@@ -40,9 +40,6 @@ const TrackSchema = z.object({
 // Endpoint publico, no requiere autenticacion
 export async function POST(request: NextRequest) {
   try {
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    const limit = await rateLimitUpstash(`visitor-analytics:${ip}`, 180, 60_000);
-    if (!limit.success) return NextResponse.json({ ok: false }, { status: 429 });
     const body = await request.json();
     const parsed = TrackSchema.safeParse(body);
 
@@ -70,6 +67,11 @@ export async function POST(request: NextRequest) {
         path: path ?? null,
         referrer: referrer ?? null,
         metadata: metadataWithEnvironment as Prisma.InputJsonValue,
+        countryCode: null,
+        countryName: null,
+        region: null,
+        city: null,
+        isp: null,
       },
     });
 
