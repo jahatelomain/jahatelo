@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { resolveAnalyticsEnvironment } from '@/lib/analyticsEnvironment';
 import { getTokenFromRequest, verifyToken } from '@/lib/auth';
 import { rateLimitUpstash } from '@/lib/rateLimit';
-import { lookupIp, extractClientIp } from '@/lib/geoip';
 
 const TrackSchema = z.object({
   deviceId: z.string().min(8).max(64),
