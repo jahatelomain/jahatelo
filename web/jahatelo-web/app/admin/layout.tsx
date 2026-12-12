@@ -268,18 +268,18 @@ export default function AdminLayout({
   const renderBreadcrumb = () => {
     const segments = getBreadcrumbSegments();
     return (
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
-        <Link href="/admin" className="text-slate-400 hover:text-violet-600 transition-colors font-medium">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px]">
+        <Link href="/admin" className="text-[#9ca3af] hover:text-[#b5547a] transition-colors font-medium">
           Inicio
         </Link>
         {segments.map((segment, idx) => {
           const isLast = idx === segments.length - 1;
           return (
-            <span key={idx} className="flex items-center gap-2">
-              <span className="text-slate-300 select-none">/</span>
+            <span key={idx} className="flex items-center gap-1.5">
+              <span className="text-[#e5e7eb] select-none text-[11px]">/</span>
               {isLast || !segment.href ? (
                 <span
-                  className={`font-semibold ${isLast ? 'text-slate-700' : 'text-slate-500'}`}
+                  className={`font-semibold ${isLast ? 'text-[#111827]' : 'text-[#6b7280]'}`}
                   aria-current={isLast ? 'page' : undefined}
                 >
                   {segment.label}
@@ -287,7 +287,7 @@ export default function AdminLayout({
               ) : (
                 <Link
                   href={segment.href}
-                  className="text-violet-600 hover:text-violet-800 hover:underline underline-offset-2 transition-colors font-medium"
+                  className="text-[#b5547a] hover:text-[#9c4468] transition-colors font-medium"
                 >
                   {segment.label}
                 </Link>
@@ -488,22 +488,14 @@ export default function AdminLayout({
         key={item.href}
         href={item.href}
         onClick={onClick}
-        className={`group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200 ${
+        className={`group flex min-h-[38px] items-center gap-2.5 rounded-md px-2.5 py-2 text-[13.5px] transition-colors duration-150 ${
           active
-            ? 'bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-[0_12px_28px_rgba(147,51,234,0.25)] ring-1 ring-white/70'
-            : 'text-slate-600 hover:bg-white/90 hover:text-violet-700 hover:shadow-[0_8px_22px_rgba(112,72,173,0.10)]'
+            ? 'bg-[#fdf2f6] text-[#b5547a] font-semibold'
+            : 'text-[#6b7280] hover:bg-[#f8f9fb] hover:text-[#111827] font-medium'
         }`}
       >
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${
-          active
-            ? 'bg-white/18 text-white'
-            : 'bg-violet-100/80 text-violet-600 group-hover:bg-violet-200/80'
-        }`}>
-          <Icon className="h-4 w-4" strokeWidth={2.2} />
-        </span>
-        <span className={`font-semibold ${active ? 'text-white' : 'group-hover:text-slate-900'}`}>
-          {item.label}
-        </span>
+        <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#b5547a]' : 'text-[#9ca3af] group-hover:text-[#6b7280]'}`} strokeWidth={2} />
+        <span>{item.label}</span>
       </Link>
     );
   };
@@ -537,22 +529,20 @@ export default function AdminLayout({
       <div key={section.section}>
         <button
           onClick={() => toggleSection(section.section)}
-          className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-200 ${
+          aria-expanded={isExpanded}
+          aria-controls={`nav-section-${section.section.replace(/\s+/g, '-').toLowerCase()}`}
+          className={`group flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] font-semibold transition-colors duration-150 ${
             hasActiveItem
-              ? 'bg-violet-100/75 text-violet-800 shadow-[0_8px_22px_rgba(112,72,173,0.08)]'
-              : 'text-slate-700 hover:bg-white/90 hover:shadow-[0_8px_22px_rgba(112,72,173,0.08)]'
+              ? 'text-[#b5547a]'
+              : 'text-[#6b7280] hover:text-[#111827]'
           }`}
         >
-          <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
-            hasActiveItem ? 'bg-violet-200/80 text-violet-700' : 'bg-violet-100/80 text-violet-600'
-          }`}>
-            <SectionIcon className="h-4 w-4" strokeWidth={2.2} />
-          </span>
-          <span className="font-semibold">{section.section}</span>
-          <ChevronDown className={`ml-auto h-4 w-4 text-violet-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} strokeWidth={2.4} />
+          <SectionIcon className={`h-[16px] w-[16px] shrink-0 ${hasActiveItem ? 'text-[#b5547a]' : 'text-[#9ca3af]'}`} strokeWidth={2} />
+          <span>{section.section}</span>
+          <ChevronDown className={`ml-auto h-3.5 w-3.5 transition-transform duration-150 ${hasActiveItem ? 'text-[#b5547a]' : 'text-[#9ca3af]'} ${isExpanded ? 'rotate-180' : ''}`} strokeWidth={2} />
         </button>
         {isExpanded && (
-          <ul className="ml-7 mt-1 space-y-1 border-l border-violet-200/80 pl-3">
+          <ul id={`nav-section-${section.section.replace(/\s+/g, '-').toLowerCase()}`} className="ml-4 mt-0.5 space-y-0.5 border-l border-[#e5e7eb] pl-2.5">
             {section.items.map((item) => (
               <li key={item.href}>
                 {renderNavItem(item, isMobile ? () => setMobileMenuOpen(false) : undefined)}
@@ -567,21 +557,20 @@ export default function AdminLayout({
   return (
     <ToastProvider>
       <Toaster position="top-right" richColors closeButton />
-      <div className="min-h-[100dvh] bg-slate-100 admin-theme text-slate-900">
-        {/* Topbar Moderno */}
-        <header className="sticky top-0 z-20 h-20 border-b border-violet-100/90 bg-white/90 shadow-[0_10px_30px_rgba(91,33,182,0.08)] backdrop-blur-xl">
-          <div className="px-6 h-full flex items-center justify-between">
-            {/* Left: Logo + breadcrumb */}
-            <div className="flex items-center gap-4">
+      <div className="min-h-[100dvh] bg-[#f8f9fb] admin-theme text-[#111827]">
+        {/* Header limpio */}
+        <header className="sticky top-0 z-20 h-14 border-b border-[#e5e7eb] bg-white">
+          <div className="px-5 h-full flex items-center justify-between">
+            <div className="flex items-center gap-3">
               <button
                 ref={hamburgerRef}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden text-slate-600 hover:text-slate-900 p-2"
+                className="md:hidden text-[#6b7280] hover:text-[#111827] p-1.5 rounded-md hover:bg-[#f8f9fb]"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="admin-mobile-sidebar"
                 aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   {mobileMenuOpen ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   ) : (
@@ -589,47 +578,42 @@ export default function AdminLayout({
                   )}
                 </svg>
               </button>
-              <Image
-                src="/logo-icon.png"
-                alt="Jahatelo"
-                width={56}
-                height={56}
-                className="h-14 w-auto object-contain shrink-0"
-              />
-              <div className="hidden sm:flex flex-col">
-                <span className="text-sm font-bold text-slate-800 leading-tight">Jahatelo</span>
-                <span className="text-sm text-purple-600 font-semibold leading-tight">Admin Panel</span>
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-[#b5547a] grid place-items-center text-white text-xs font-bold shrink-0">J</div>
+                <div className="hidden sm:flex flex-col">
+                  <span className="text-[14px] font-bold text-[#111827] leading-tight">Jahatelo</span>
+                  <span className="text-[11px] text-[#9ca3af] font-medium leading-tight">Admin</span>
+                </div>
               </div>
-              <div className="hidden md:flex items-center ml-4 pl-4 border-l border-slate-200">
+              <div className="hidden md:flex items-center ml-3 pl-3 border-l border-[#e5e7eb]">
                 {renderBreadcrumb()}
               </div>
             </div>
 
-            {/* Right: User info + avatar */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <div className="hidden md:flex flex-col items-end">
-                <span className="text-sm font-semibold text-slate-900 leading-tight">
+                <span className="text-[13px] font-semibold text-[#111827] leading-tight">
                   {user?.name || 'Administrador'}
                 </span>
-                <span className="text-xs font-medium text-purple-600 leading-tight">{user?.role}</span>
+                <span className="text-[11px] text-[#9ca3af] leading-tight">{user?.role}</span>
               </div>
 
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setMenuOpen((prev) => !prev)}
-                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-fuchsia-500 text-sm font-bold text-white shadow-[0_10px_22px_rgba(147,51,234,0.28)] transition-all hover:scale-105 hover:shadow-[0_14px_28px_rgba(147,51,234,0.38)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-purple-200"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#b5547a] text-xs font-bold text-white transition-colors hover:bg-[#9c4468] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdf2f6]"
                   title="Opciones de usuario"
                 >
                   {profileInitials}
                 </button>
                 {menuOpen && (
-                  <div className="absolute right-0 z-30 mt-2 w-40 overflow-hidden rounded-xl border border-violet-100 bg-white/95 shadow-[0_18px_40px_rgba(76,29,149,0.16)] backdrop-blur-xl">
+                  <div className="absolute right-0 z-30 mt-1.5 w-40 overflow-hidden rounded-lg border border-[#e5e7eb] bg-white shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
                     <button
                       onClick={() => {
                         setMenuOpen(false);
                         handleLogout();
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                      className="w-full px-4 py-2.5 text-left text-[13px] text-[#6b7280] hover:bg-[#f8f9fb] hover:text-[#111827] transition-colors"
                     >
                       Cerrar sesión
                     </button>
@@ -643,7 +627,7 @@ export default function AdminLayout({
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/50 z-30 md:hidden"
+          className="fixed inset-0 bg-black/30 z-30 md:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
@@ -655,18 +639,18 @@ export default function AdminLayout({
         role="dialog"
         aria-modal={mobileMenuOpen ? 'true' : undefined}
         aria-label="Menú de navegación"
-        className={`fixed top-[88px] left-0 bottom-0 w-64 border-r border-violet-100 bg-gradient-to-b from-white via-violet-50/70 to-rose-50/60 shadow-[18px_0_48px_rgba(112,72,173,0.16)] z-40 transform transition-transform duration-300 md:hidden ${
+        className={`fixed top-14 left-0 bottom-0 w-60 border-r border-[#e5e7eb] bg-white z-40 transform transition-transform duration-200 md:hidden ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <nav className="p-4">
-          <div className="space-y-2">
+        <nav className="p-3">
+          <div className="space-y-0.5">
             {filteredNavStructure.map((element) => {
               if (isNavSection(element)) {
                 return renderSection(element, true);
               } else {
                 return (
-                  <ul key={element.href} className="space-y-1">
+                  <ul key={element.href} className="space-y-0.5">
                     <li>
                       {renderNavItem(element, () => setMobileMenuOpen(false))}
                     </li>
@@ -679,16 +663,16 @@ export default function AdminLayout({
       </aside>
 
       <div className="flex">
-        {/* Sidebar Moderno */}
-        <aside className="w-64 min-h-[calc(100vh-88px)] sticky top-[88px] hidden border-r border-violet-100 bg-gradient-to-b from-white via-violet-50/70 to-rose-50/60 shadow-[14px_0_42px_rgba(112,72,173,0.08)] md:block">
-          <nav className="p-4">
-            <div className="space-y-2">
+        {/* Sidebar limpio */}
+        <aside className="w-60 min-h-[calc(100vh-56px)] sticky top-14 hidden border-r border-[#e5e7eb] bg-white md:block">
+          <nav className="p-3">
+            <div className="space-y-0.5">
               {filteredNavStructure.map((element) => {
                 if (isNavSection(element)) {
                   return renderSection(element, false);
                 } else {
                   return (
-                    <ul key={element.href} className="space-y-1">
+                    <ul key={element.href} className="space-y-0.5">
                       <li>
                         {renderNavItem(element)}
                       </li>
@@ -701,8 +685,8 @@ export default function AdminLayout({
         </aside>
 
         {/* Main content */}
-        <main className="admin-main-canvas flex-1 min-h-[calc(100dvh-5rem)] p-6 md:p-8">
-          <div className="max-w-7xl mx-auto">
+        <main className="admin-main-canvas flex-1 min-h-[calc(100dvh-3.5rem)] p-6 md:p-7">
+          <div className="max-w-[1200px] mx-auto">
             {children}
           </div>
         </main>
