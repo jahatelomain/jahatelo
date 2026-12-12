@@ -1093,22 +1093,22 @@ model Settings {
 // ============================================
 
 model VisitorEvent {
-  id        String   @id @default(cuid())
-  deviceId  String // UUID anónimo por dispositivo/browser (persiste hasta desinstalar/limpiar datos)
-  sessionId String? // UUID renovado tras 30 minutos de inactividad
-  eventId   String?  @unique // UUID del cliente para deduplicar reintentos
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  userId    String? // Se obtiene del token autenticado, nunca del body público
-  platform  String // "web" | "ios" | "android"
-  event     String // "session_start" | "page_view" | "motel_view" | "search" | "screen_view"
-  path      String? // Ruta web (ej: "/moteles/hotel-abc") o nombre de pantalla en app
-  referrer  String? // Referrer web (de dónde viene el usuario)
+  id          String   @id @default(cuid())
+  deviceId    String // UUID anónimo por dispositivo/browser (persiste hasta desinstalar/limpiar datos)
+  sessionId   String? // UUID renovado tras 30 minutos de inactividad
+  eventId     String?  @unique // UUID del cliente para deduplicar reintentos
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId      String? // Se obtiene del token autenticado, nunca del body público
+  platform    String // "web" | "ios" | "android"
+  event       String // "session_start" | "page_view" | "motel_view" | "search" | "screen_view"
+  path        String? // Ruta web (ej: "/moteles/hotel-abc") o nombre de pantalla en app
+  referrer    String? // Referrer web (de dónde viene el usuario)
   metadata    Json? // Contexto extra (motelId, ciudad, query de búsqueda, etc.)
-  countryCode String? // Código ISO 3166-1 alpha-2 (ej: "PY", "AR")
-  countryName String? // Nombre del país en español
-  region      String? // Región/departamento/estado
-  city        String? // Ciudad estimada vía IP
-  isp         String? // Proveedor de conexión (ISP)
+  countryCode String? // ISO 3166-1 alpha-2 (ej: "PY", "AR") — estimado desde IP vía GeoLite2
+  countryName String? // Nombre del país en español (ej: "Paraguay")
+  region      String? // Departamento/provincia/estado estimado
+  city        String? // Ciudad estimada (puede ser gateway del operador en redes móviles)
+  isp         String? // Proveedor de internet u operador móvil
   createdAt   DateTime @default(now())
 
   @@index([deviceId])
