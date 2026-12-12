@@ -40,9 +40,6 @@ const TrackSchema = z.object({
 // Endpoint publico, no requiere autenticacion
 export async function POST(request: NextRequest) {
   try {
-    const ip = extractClientIp(request.headers);
-    const limit = await rateLimitUpstash(`visitor-analytics:${ip}`, 180, 60_000);
-    if (!limit.success) return NextResponse.json({ ok: false }, { status: 429 });
     const body = await request.json();
     const parsed = TrackSchema.safeParse(body);
 
@@ -59,25 +56,6 @@ export async function POST(request: NextRequest) {
       environment,
     };
 
-    // Geolocalización IP (no bloqueante, falla silenciosamente si no hay base)
-    let geo: { countryCode: string | null; countryName: string | null; region: string | null; city: string | null; isp: string | null } = {
-      countryCode: null, countryName: null, region: null, city: null, isp: null,
-    };
-    try {
-      const result = await lookupIp(ip);
-      if (result) {
-        geo = {
-          countryCode: result.countryCode,
-          countryName: result.countryName,
-          region: result.region,
-          city: result.city,
-          isp: result.isp,
-        };
-      }
-    } catch {
-      // Silencioso: la geo nunca debe romper el tracking
-    }
-
     await prisma.visitorEvent.create({
       data: {
         deviceId,
@@ -89,11 +67,11 @@ export async function POST(request: NextRequest) {
         path: path ?? null,
         referrer: referrer ?? null,
         metadata: metadataWithEnvironment as Prisma.InputJsonValue,
-        countryCode: geo.countryCode,
-        countryName: geo.countryName,
-        region: geo.region,
-        city: geo.city,
-        isp: geo.isp,
+        countryCode: null,
+        countryName: null,
+        region: null,
+        city: null,
+        isp: null,
       },
     });
 
