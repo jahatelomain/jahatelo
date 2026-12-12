@@ -1,6 +1,11 @@
 {
   "buildCommand": "prisma migrate deploy && prisma generate && next build",
   "installCommand": "npm install",
+  "git": {
+    "deploymentEnabled": {
+      "staging": false
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/process-notifications",
