@@ -1103,8 +1103,13 @@ model VisitorEvent {
   event     String // "session_start" | "page_view" | "motel_view" | "search" | "screen_view"
   path      String? // Ruta web (ej: "/moteles/hotel-abc") o nombre de pantalla en app
   referrer  String? // Referrer web (de dónde viene el usuario)
-  metadata  Json? // Contexto extra (motelId, ciudad, query de búsqueda, etc.)
-  createdAt DateTime @default(now())
+  metadata    Json? // Contexto extra (motelId, ciudad, query de búsqueda, etc.)
+  countryCode String? // Código ISO 3166-1 alpha-2 (ej: "PY", "AR")
+  countryName String? // Nombre del país en español
+  region      String? // Región/departamento/estado
+  city        String? // Ciudad estimada vía IP
+  isp         String? // Proveedor de conexión (ISP)
+  createdAt   DateTime @default(now())
 
   @@index([deviceId])
   @@index([event])
@@ -1114,6 +1119,8 @@ model VisitorEvent {
   @@index([sessionId, createdAt])
   @@index([userId, createdAt])
   @@index([event, createdAt])
+  @@index([countryCode])
+  @@index([city])
 }
 
 // ============================================
