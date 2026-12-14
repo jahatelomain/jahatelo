@@ -164,6 +164,22 @@ function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
         {motel.logoUrl && (
           <View style={styles.logoWrapper}>
             <MotelLogoTile uri={motel.logoUrl} />
+            {/* Tags integrados en el logo para ahorrar espacio */}
+            {motel.tienePromo && (
+              <View style={styles.promoCornerTag}>
+                <Text style={styles.promoCornerText}>PROMO</Text>
+              </View>
+            )}
+            {isDiamond && (
+              <View style={styles.diamondCornerTag}>
+                <Text style={styles.diamondCornerText}>DIAMOND</Text>
+              </View>
+            )}
+            {isGold && (
+              <View style={styles.goldCornerTag}>
+                <Text style={styles.goldCornerText}>GOLD</Text>
+              </View>
+            )}
             {!!motel.clubBenefitSummary && (
               <View style={styles.clubCornerTag}>
                 <Text style={styles.clubCornerText}>Club</Text>
@@ -202,7 +218,7 @@ function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
             </View>
           </View>
 
-          {/* Fila inferior: precio, badges/amenities */}
+          {/* Fila inferior: precio y distancia inline */}
           <View style={styles.bottomRow}>
             <View style={styles.priceContainer}>
           {motel.precioDesde > 0 ? (
@@ -221,63 +237,23 @@ function MotelCardComponent({ motel, onPress, showFavoriteAction = true }) {
           ) : (
             <Text style={styles.priceUpdating} numberOfLines={2}>{PRICE_UPDATING_MESSAGE}</Text>
           )}
-          {motel.distanciaKm && (
-            <Text style={styles.distance}>{formatDistance(motel.distanciaKm)}</Text>
-          )}
             </View>
 
             <View style={styles.rightInfo}>
-          {/* Badges y Amenities en una sola fila */}
-          <View style={styles.badgesRow}>
-            {motel.tienePromo && (
-              <Animated.View style={[styles.promoBadge, animatedPromoBadgeStyle]}>
-                <Ionicons name="pricetag" size={10} color="#2A0038" />
-                <Text style={styles.promoText}>PROMO</Text>
-              </Animated.View>
-            )}
-            {plan === MOTEL_PLANS.DIAMOND && (
-              <View style={styles.platinumBadge}>
-                <Ionicons name="diamond" size={10} color="#FFFFFF" />
-                <Text style={styles.platinumText}>DIAMOND</Text>
-              </View>
-            )}
-            {plan === MOTEL_PLANS.GOLD && (
-              <View style={styles.premiumBadge}>
-                <Ionicons name="star" size={10} color="#FFFFFF" />
-                <Text style={styles.premiumText}>GOLD</Text>
-              </View>
-            )}
-            {!!motel.rating && (
-              <View style={styles.ratingBadge}>
-                <Text style={styles.ratingText}>⭐ {motel.rating}</Text>
-              </View>
-            )}
-
-            {/* Amenities inline con badges */}
-            {motel.amenities && motel.amenities.length > 0 && (
-              motel.amenities.slice(0, 3).map((amenity, index) => {
-                const amenityData = typeof amenity === 'string' ? { name: amenity } : amenity;
-                const iconConfig = getAmenityIconConfig(amenityData?.icon);
-
-                return iconConfig ? (
-                  <View key={index} style={styles.amenityCircle}>
-                    <MaterialCommunityIcons
-                      name={iconConfig.name}
-                      size={12}
-                      color={COLORS.primary}
-                    />
-                  </View>
-                ) : null;
-              })
-            )}
-          </View>
+              {/* Distancia como badge pequeño al lado del precio */}
+              {motel.distanciaKm && (
+                <View style={styles.kmBadge}>
+                  <Ionicons name="navigate" size={10} color="#6b7280" />
+                  <Text style={styles.kmText}>{formatDistance(motel.distanciaKm)}</Text>
+                </View>
+              )}
             </View>
           </View>
         </View>
       </View>
 
       {/* Barra inferior Club cuando hay beneficio */}
-      {!!motel.clubBenefitSummary && (
+      {!!motel.clubBenefitSummary && !motel.logoUrl && (
         <LinearGradient
           colors={['#b5547a', '#d4849f']}
           start={{ x: 0, y: 0 }}
@@ -568,6 +544,83 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
+  },
+  promoCornerTag: {
+    position: 'absolute',
+    top: -4,
+    left: -4,
+    backgroundColor: '#fbbf24',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    zIndex: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+  promoCornerText: {
+    fontSize: 8,
+    fontWeight: '800',
+    color: '#78350f',
+    letterSpacing: 0.3,
+  },
+  diamondCornerTag: {
+    position: 'absolute',
+    top: -4,
+    left: -4,
+    backgroundColor: '#0ea5e9',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    zIndex: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+  diamondCornerText: {
+    fontSize: 8,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.3,
+  },
+  goldCornerTag: {
+    position: 'absolute',
+    top: -4,
+    left: -4,
+    backgroundColor: '#f59e0b',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    zIndex: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+  goldCornerText: {
+    fontSize: 8,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.3,
+  },
+  kmBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#f3f4f6',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  kmText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#4b5563',
   },
   clubBottomBar: {
     marginTop: 10,

@@ -161,28 +161,27 @@ export default function MotelCard({ motel, compact = false, showFavoriteAction =
             <div className="w-full h-full bg-transparent" />
           )}
           {motel.logoUrl && <MotelLogoHeart src={motel.logoUrl} alt={motel.name} className="absolute left-3 top-3 h-12 w-12" />}
-          {showFavoriteAction && <div className={`absolute top-3 ${motel.distanceKm !== undefined ? 'left-[6.25rem]' : motel.logoUrl ? 'left-[4.25rem]' : 'left-3'}`}>
-            <FavoriteButtonClient motelId={motel.id} source="LIST" size="small" />
-          </div>}
-          <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
+          {/* Badges flotantes sobre el logo para no ocupar espacio vertical */}
+          <div className={`absolute ${motel.logoUrl ? 'left-[4.25rem] top-3' : 'left-3 top-3'} flex flex-col items-start gap-1.5`}>
             {(isCanonical ? motel.tienePromo : false) && (
-              <div className="bg-purple-100 text-purple-950 text-[10px] font-bold px-2 py-0.5 rounded-full">
+              <div className="bg-yellow-400 text-yellow-950 text-[9px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
                 PROMO
               </div>
             )}
             {isDiamond && (
-              <div className="flex items-center gap-1 bg-cyan-950/80 backdrop-blur-sm border border-cyan-400/60 text-cyan-300 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-[0_0_8px_rgba(34,211,238,0.4)]">
-                <svg className="w-2.5 h-2.5 fill-cyan-300" viewBox="0 0 24 24"><path d="M12 2L2 9l10 13L22 9z"/></svg>
+              <div className="flex items-center gap-1 bg-cyan-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
                 DIAMOND
               </div>
             )}
             {isGold && (
-              <div className="flex items-center gap-1 bg-yellow-950/80 backdrop-blur-sm border border-yellow-400/60 text-yellow-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                <svg className="w-2.5 h-2.5 fill-yellow-300" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+              <div className="flex items-center gap-1 bg-amber-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">
                 GOLD
               </div>
             )}
           </div>
+          {showFavoriteAction && <div className={`absolute top-3 right-3`}>
+            <FavoriteButtonClient motelId={motel.id} source="LIST" size="small" />
+          </div>}
         </div>
 
         {/* Content */}
@@ -192,15 +191,6 @@ export default function MotelCard({ motel, compact = false, showFavoriteAction =
           </h3>
           <p className={`text-[var(--text-secondary)] ${compact ? 'mb-2 h-10 overflow-hidden text-xs leading-5' : 'mb-3 text-sm'}`}>
             {locationLabel}
-            {showInlineDistance && motel.distanceKm !== undefined && (
-              <span className="ml-2 inline-flex items-center gap-1 text-purple-600 font-medium">
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                a {motel.distanceKm.toFixed(1)} km
-              </span>
-            )}
           </p>
 
           {/* Rating */}
@@ -240,22 +230,34 @@ export default function MotelCard({ motel, compact = false, showFavoriteAction =
               })}
           </div>
 
-          {/* Price */}
-          <div className={`${compact ? 'pt-3' : 'pt-4'} mt-auto border-t border-[var(--border-subtle)]`}>
-            {hasDayPriceVariation ? (
-              <p className={`${compact ? 'text-xs' : 'text-sm'} whitespace-nowrap font-bold text-purple-600`}>
-                <span className="text-xs font-medium text-[var(--text-secondary)]">S–J </span>
-                {formatGuaranies(weekdayPrice)}
-                <span className="mx-1.5 text-purple-300">·</span>
-                <span className="text-xs font-medium text-[var(--text-secondary)]">V–S </span>
-                {formatGuaranies(weekendPrice)}
-              </p>
-            ) : minPrice !== null && minPrice > 0 ? (
-              <p className={`${compact ? 'text-lg' : 'text-xl'} font-bold text-purple-600`}>
-                <span className={`mr-1 font-medium text-[var(--text-secondary)] ${compact ? 'text-xs' : 'text-sm'}`}>Desde</span>
-                {formatGuaranies(minPrice)}
-              </p>
-            ) : <p className="text-sm font-semibold leading-5 text-[var(--text-secondary)]">{PRICE_UPDATING_MESSAGE}</p>}
+          {/* Price & Distance inline */}
+          <div className={`${compact ? 'pt-3' : 'pt-4'} mt-auto border-t border-[var(--border-subtle)] flex justify-between items-end`}>
+            <div>
+              {hasDayPriceVariation ? (
+                <p className={`${compact ? 'text-xs' : 'text-sm'} whitespace-nowrap font-bold text-purple-600`}>
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">S–J </span>
+                  {formatGuaranies(weekdayPrice)}
+                  <span className="mx-1.5 text-purple-300">·</span>
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">V–S </span>
+                  {formatGuaranies(weekendPrice)}
+                </p>
+              ) : minPrice !== null && minPrice > 0 ? (
+                <p className={`${compact ? 'text-lg' : 'text-xl'} font-bold text-purple-600`}>
+                  <span className={`mr-1 font-medium text-[var(--text-secondary)] ${compact ? 'text-xs' : 'text-sm'}`}>Desde</span>
+                  {formatGuaranies(minPrice)}
+                </p>
+              ) : <p className="text-sm font-semibold leading-5 text-[var(--text-secondary)]">{PRICE_UPDATING_MESSAGE}</p>}
+            </div>
+            
+            {showInlineDistance && motel.distanceKm !== undefined && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 bg-slate-100 px-2 py-1 rounded-full">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                {motel.distanceKm.toFixed(1)} km
+              </span>
+            )}
           </div>
         </div>
       </div>
