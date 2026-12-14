@@ -195,8 +195,8 @@ export default function TermsPage() {
               </p>
               <ul className="list-none pl-0 text-[var(--text-secondary)] space-y-2 mt-4">
                 <li><strong>Email:</strong> info@jahatelo.com</li>
-                <li><strong>Teléfono:</strong> +595 XXX XXX XXX</li>
-                <li><strong>Dirección:</strong> [Dirección física en Paraguay]</li>
+                <li><strong>Teléfono:</strong> 0992 284 941</li>
+                <li><strong>Dirección:</strong> Asunción, Paraguay</li>
               </ul>
             </section>
 
