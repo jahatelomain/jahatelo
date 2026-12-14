@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { resolveAnalyticsEnvironment } from '@/lib/analyticsEnvironment';
 import { getTokenFromRequest, verifyToken } from '@/lib/auth';
 import { rateLimitUpstash } from '@/lib/rateLimit';
+import { getGeoFromIP } from '@/lib/maxmind';
 
 const TrackSchema = z.object({
   deviceId: z.string().min(8).max(64),
@@ -56,6 +57,9 @@ export async function POST(request: NextRequest) {
       environment,
     };
 
+    // Obtener geolocalización desde MaxMind usando la IP del visitante
+    const geoData = await getGeoFromIP();
+    
     await prisma.visitorEvent.create({
       data: {
         deviceId,
@@ -67,10 +71,10 @@ export async function POST(request: NextRequest) {
         path: path ?? null,
         referrer: referrer ?? null,
         metadata: metadataWithEnvironment as Prisma.InputJsonValue,
-        countryCode: null,
-        countryName: null,
+        countryCode: geoData?.country === 'Desconocido' ? null : geoData?.country,
+        countryName: geoData?.country === 'Desconocido' ? null : geoData?.country,
         region: null,
-        city: null,
+        city: geoData?.city === 'Desconocida' ? null : geoData?.city,
         isp: null,
       },
     });
