@@ -1,5 +1,4 @@
-import { MAXMIND_LICENSE_KEY } from '@/lib/env';
-
+const MAXMIND_LICENSE_KEY = process.env.MAXMIND_LICENSE_KEY;
 const MAXMIND_URL = 'https://geolite.maxmind.com/geoip/v2.1/city/me';
 
 export async function getGeoFromIP() {
