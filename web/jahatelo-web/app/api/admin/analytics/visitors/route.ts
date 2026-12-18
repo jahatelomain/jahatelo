@@ -169,12 +169,14 @@ export async function GET(request: NextRequest) {
  return NextResponse.json({
  period: { days, since: since.toISOString(), environment },
  summary: {
+ // Claves alineadas con el contrato de page.tsx: "instalaciones" = deviceIds distintos
+ // (el PR de GeoIP las renombró a "uniqueVisitors" y la página admin quedó leyendo undefined → NaN)
  totalEvents: Number(summary?.total_events ?? 0),
- uniqueVisitors,
+ installations: uniqueVisitors,
  sessions: sessionCount,
  identifiedUsers: Number(summary?.identified_users ?? 0),
- newVisitors: Number(summary?.newVisitors ?? 0),
- returningVisitors: Number(summary?.returningVisitors ?? 0),
+ newInstallations: Number(summary?.newVisitors ?? 0),
+ returningInstallations: Number(summary?.returningVisitors ?? 0),
  returnRate: uniqueVisitors ? Math.round((Number(summary?.returningVisitors ?? 0) / uniqueVisitors) * 100) : 0,
  pagesPerSession: sessionCount ? Math.round((Number(summary?.page_views ?? 0) / sessionCount) * 10) / 10 : 0,
  bounceRate: sessionCount ? Math.round((Number(summary?.bounced_sessions ?? 0) / sessionCount) * 100) : 0,
@@ -186,10 +188,10 @@ export async function GET(request: NextRequest) {
  isps: geoIsps.map((r) => ({ isp: r.isp, visitors: Number(r.visitors) })),
  unknownPercent: unknownGeoPct,
  },
- platforms: platforms.map((row) => ({ platform: row.platform, sessions: Number(row.sessions), uniqueVisitors: Number(row.uniqueVisitors) })),
- daily: daily.map((row) => ({ day: row.day.toISOString().slice(0, 10), sessions: Number(row.sessions), uniqueVisitors: Number(row.uniqueVisitors), events: Number(row.events) })),
+ platforms: platforms.map((row) => ({ platform: row.platform, sessions: Number(row.sessions), installations: Number(row.uniqueVisitors) })),
+ daily: daily.map((row) => ({ day: row.day.toISOString().slice(0, 10), sessions: Number(row.sessions), installations: Number(row.uniqueVisitors), events: Number(row.events) })),
  topPaths: topPaths.map((row) => ({ path: row.path, views: Number(row.views) })),
- funnel: funnel.map((row) => ({ stage: row.stage, uniqueVisitors: Number(row.uniqueVisitors) })),
+ funnel: funnel.map((row) => ({ stage: row.stage, installations: Number(row.uniqueVisitors) })),
  visitors: visitors.map((row) => ({
  anonymousId: row.device_id,
  firstSeen: row.first_seen,
