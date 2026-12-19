@@ -1,12 +1,22 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import GoogleLoginButton from '@/components/GoogleLoginButton';
 import { trackVisitor } from '@/lib/analytics';
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: Record<string, unknown>) => string | number;
+      remove: (widgetId: string | number) => void;
+      reset: (widgetId?: string | number) => void;
+    };
+  }
+}
 
 function RegisterForm() {
   const router = useRouter();
@@ -20,6 +30,76 @@ function RegisterForm() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // --- Cloudflare Turnstile (anti-bot) ---
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const widgetContainerRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | number | null>(null);
+  const renderWidgetRef = useRef<(() => void) | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+
+  useEffect(() => {
+    if (!siteKey) return;
+    let cancelled = false;
+
+    const renderWidget = () => {
+      if (cancelled || !window.turnstile || !widgetContainerRef.current || widgetIdRef.current != null) return;
+      try {
+        widgetIdRef.current = window.turnstile.render(widgetContainerRef.current, {
+          sitekey: siteKey,
+          size: 'flexible',
+          theme: 'outline',
+          callback: (token: string) => {
+            setTurnstileToken(token);
+            setTurnstileError(false);
+          },
+          'error-callback': () => {
+            setTurnstileError(true);
+            setTurnstileToken('');
+          },
+          'expired-callback': () => setTurnstileToken(''),
+          'timeout-callback': () => {
+            setTurnstileError(true);
+            setTurnstileToken('');
+          },
+        });
+      } catch {
+        setTurnstileError(true);
+      }
+    };
+    renderWidgetRef.current = renderWidget;
+
+    const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    if (window.turnstile) {
+      renderWidget();
+      return () => { cancelled = true; };
+    }
+    const existing = document.querySelector(`script[src^="${SCRIPT_SRC}"]`);
+    if (existing) {
+      existing.addEventListener('load', renderWidget);
+      return () => { cancelled = true; existing.removeEventListener('load', renderWidget); };
+    }
+    const script = document.createElement('script');
+    script.src = SCRIPT_SRC;
+    script.async = true;
+    script.defer = true;
+    script.onerror = () => { if (!cancelled) setTurnstileError(true); };
+    script.onload = renderWidget;
+    document.head.appendChild(script);
+    return () => { cancelled = true; };
+  }, [siteKey]);
+
+  const handleTurnstileRetry = () => {
+    setTurnstileError(false);
+    setTurnstileToken('');
+    if (window.turnstile && widgetIdRef.current != null) {
+      try { window.turnstile.remove(widgetIdRef.current); } catch { /* ignore */ }
+    }
+    widgetIdRef.current = null;
+    renderWidgetRef.current?.();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +117,12 @@ function RegisterForm() {
       return;
     }
 
+    // Turnstile: si el widget está configurado, no enviar sin token.
+    if (siteKey && !turnstileToken) {
+      setError('No se pudo completar la verificación de seguridad. Reintentá o recargá la página.');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -44,6 +130,8 @@ function RegisterForm() {
         email,
         password,
         name: name || undefined,
+        turnstileToken: siteKey ? turnstileToken : undefined,
+        website: honeypot || undefined,
       });
 
       if (result.success) {
@@ -178,9 +266,44 @@ function RegisterForm() {
               />
             </div>
 
+            {/* Honeypot (anti-bot): oculto para humanos, los bots lo llenan */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
+              <label htmlFor="website">Sitio web</label>
+              <input
+                id="website"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
+            {/* Cloudflare Turnstile */}
+            {siteKey && (
+              <div>
+                <div ref={widgetContainerRef} className="flex min-h-[65px] justify-center" />
+                {turnstileError && (
+                  <div className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
+                    <p className="text-xs text-amber-800">
+                      No pudimos verificar que sos humano. Reintentá o desactivá el bloqueador de publicidad.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleTurnstileRetry}
+                      className="shrink-0 text-xs font-semibold text-amber-900 underline"
+                    >
+                      Reintentar
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || (Boolean(siteKey) && !turnstileToken)}
               className="w-full rounded-xl bg-purple-600 px-4 py-3.5 font-semibold text-white transition-colors hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50 md:rounded-lg md:py-3 md:font-medium"
             >
               {loading ? 'Creando cuenta...' : 'Crear cuenta'}
