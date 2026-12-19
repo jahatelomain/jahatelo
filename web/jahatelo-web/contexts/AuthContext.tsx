@@ -19,7 +19,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string; needsVerification?: boolean }>;
   loginWithGoogle: (googleUser: { providerId: string; email: string; name?: string }) => Promise<{ success: boolean; error?: string }>;
-  register: (data: { email: string; password: string; name?: string; phone?: string }) => Promise<{ success: boolean; error?: string; emailVerificationSent?: boolean; autoLogin?: boolean }>;
+  register: (data: { email: string; password: string; name?: string; phone?: string; turnstileToken?: string; website?: string }) => Promise<{ success: boolean; error?: string; emailVerificationSent?: boolean; autoLogin?: boolean }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
