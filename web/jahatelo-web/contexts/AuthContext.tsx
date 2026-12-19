@@ -109,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const register = async (registerData: { email: string; password: string; name?: string; phone?: string }) => {
+  const register = async (registerData: { email: string; password: string; name?: string; phone?: string; turnstileToken?: string; website?: string }) => {
     try {
       const response = await fetch('/api/auth/register', {
         method: 'POST',

@@ -5,15 +5,38 @@ import { RegisterSchema } from '@/lib/validations/schemas';
 import { sanitizeText } from '@/lib/sanitize';
 import { createEmailVerificationToken } from '@/lib/emailVerification';
 import { sendEmail } from '@/lib/email';
+import { enforceAuthRateLimit } from '@/lib/authRateLimit';
+import { verifyTurnstileToken } from '@/lib/turnstile';
 import { z } from 'zod';
 import logger from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const rawBody = await request.json();
+
+    // Honeypot: campo oculto que los humanos dejan vacío; los bots lo llenan.
+    const honeypot =
+      typeof (rawBody as Record<string, unknown>)?.website === 'string'
+        ? (rawBody as Record<string, string>).website.trim()
+        : '';
+    if (honeypot) {
+      logger.warn({ message: 'Register blocked by honeypot' });
+      return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
+    }
+
+    // Rate limit por email y por IP (antes de parsear y hashear).
+    const emailForLimit =
+      typeof rawBody?.email === 'string' ? rawBody.email : 'anon';
+    const rateLimitError = await enforceAuthRateLimit(
+      request,
+      'web-register',
+      emailForLimit,
+      5
+    );
+    if (rateLimitError) return rateLimitError;
 
     // Validación con Zod (ya incluye validación de password fuerte)
-    const validated = RegisterSchema.parse(body);
+    const validated = RegisterSchema.parse(rawBody);
     const { email, password, name, telefono, phone } = validated;
 
     // Sanitizar nombre
@@ -31,10 +54,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Cloudflare Turnstile (anti-bot). Si no hay secret configurada, el
+    // registro funciona sin verificación (fail-open) y se loguea el error.
+    const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+    if (turnstileSecret) {
+      const turnstileToken =
+        typeof rawBody?.turnstileToken === 'string' ? rawBody.turnstileToken : '';
+      const remoteip =
+        request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
+      const result = await verifyTurnstileToken(
+        turnstileToken,
+        remoteip,
+        turnstileSecret
+      );
+      if (result === 'invalid') {
+        logger.warn({ message: 'Register rejected by Turnstile', email });
+        return NextResponse.json(
+          {
+            error:
+              'Verificación de seguridad fallida. Recargá la página e intentá de nuevo.',
+          },
+          { status: 400 }
+        );
+      }
+      if (result === 'misconfigured') {
+        logger.error({
+          message:
+            'Turnstile mal configurado (secret inválida o error de red) — se permite registro sin verificación',
+        });
+      }
+    }
+
     // Hashear password
     const passwordHash = await hashPassword(password);
 
-    // Crear usuario (por defecto USER)
+    // Crear usuario (por defecto USER). isActive: false → la cuenta se
+    // activa recién al verificar el email (ver /api/auth/email/verify).
     const user = await prisma.user.create({
       data: {
         email: email.toLowerCase().trim(),
@@ -42,7 +97,7 @@ export async function POST(request: NextRequest) {
         name: sanitizedName,
         phone: telefono || phone || null,
         role: 'USER',
-        isActive: true,
+        isActive: false,
         isEmailVerified: false,
       },
       select: {

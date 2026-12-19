@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   try {
     await prisma.user.update({
       where: { email },
-      data: { isEmailVerified: true },
+      data: { isEmailVerified: true, isActive: true },
     });
   } catch (error) {
     console.error('Email verification update error:', error);
