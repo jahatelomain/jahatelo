@@ -6,6 +6,7 @@ import { createToken } from '@/lib/auth';
 import { sanitizeObject } from '@/lib/sanitize';
 import { createEmailVerificationToken } from '@/lib/emailVerification';
 import { sendEmail } from '@/lib/email';
+import { enforceAuthRateLimit } from '@/lib/authRateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +45,10 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    // Rate limit por email y por IP (anti-abuso del registro móvil).
+    const rateLimitError = await enforceAuthRateLimit(request, 'mobile-register', email, 5);
+    if (rateLimitError) return rateLimitError;
 
     // Verificar si el email ya existe
     const emailNormalized = email.toLowerCase().trim();
