@@ -50,7 +50,7 @@ function RegisterForm() {
         widgetIdRef.current = window.turnstile.render(widgetContainerRef.current, {
           sitekey: siteKey,
           size: 'flexible',
-          theme: 'outline',
+          theme: 'light',
           callback: (token: string) => {
             setTurnstileToken(token);
             setTurnstileError(false);
