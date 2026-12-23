@@ -382,6 +382,34 @@ export default function MotelDetailScreen({ route, navigation }) {
           })}
         </ScrollView>
       </View>
+
+      {/* Sticky bar de contacto: siempre visible sin importar el scroll */}
+      <View style={[styles.stickyBar, { paddingBottom: 10 + insets.bottom }]}>
+        {motel?.contact?.whatsapp ? (
+          <TouchableOpacity
+            style={styles.stickyWa}
+            onPress={() => handleWhatsApp(motel.contact.whatsapp)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Contactar por WhatsApp"
+          >
+            <Ionicons name="logo-whatsapp" size={20} color={colors.white} />
+            <Text style={styles.stickyWaText}>WhatsApp</Text>
+          </TouchableOpacity>
+        ) : null}
+        {motel?.contact?.phone ? (
+          <TouchableOpacity
+            style={styles.stickyCall}
+            onPress={() => handleCall(motel.contact.phone)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Llamar al motel"
+          >
+            <Ionicons name="call" size={20} color={colors.primary} />
+            <Text style={styles.stickyCallText}>Llamar</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
     </SafeAreaView>
   );
 }
@@ -390,6 +418,47 @@ const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.card,
+  },
+  stickyBar: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    backgroundColor: colors.card,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  stickyWa: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 13,
+    borderRadius: 14,
+    backgroundColor: '#25D366',
+  },
+  stickyWaText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  stickyCall: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 13,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  stickyCallText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.primary,
   },
   centerContainer: {
     flex: 1,

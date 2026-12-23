@@ -177,7 +177,8 @@ export async function proxy(request: NextRequest) {
     !pathname.startsWith('/api/mobile/') &&
     !pathname.startsWith('/api/public/') &&
     !pathname.startsWith('/api/cron/') &&
-    !pathname.startsWith('/api/health')
+    !pathname.startsWith('/api/health') &&
+    !pathname.startsWith('/api/telegram/')
   ) {
     const hasAuthHeader = Boolean(request.headers.get('authorization'));
     if (!hasAuthHeader && !isSameOrigin(request)) {

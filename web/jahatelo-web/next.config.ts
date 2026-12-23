@@ -69,6 +69,15 @@ const nextConfig: NextConfig = {
         source: '/.well-known/assetlinks.json',
         headers: [{ key: 'Content-Type', value: 'application/json' }],
       },
+      // Excepción CSP para webhook de Telegram (Catherina) — requerido para recibir POST externos
+      {
+        source: '/api/telegram/catherina',
+        headers: [
+          { key: 'Content-Security-Policy', value: '' },
+          { key: 'X-Frame-Options', value: '' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+        ],
+      },
       {
         source: '/:path*',
         headers: [

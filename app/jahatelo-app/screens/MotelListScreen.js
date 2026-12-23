@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   ImageBackground,
   Modal,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -175,6 +176,21 @@ export default function MotelListScreen({ route, navigation }) {
   const [showRadiusModal, setShowRadiusModal] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
   const [isResolvingPromoLocation, setIsResolvingPromoLocation] = useState(isPromosList);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Pull-to-refresh: re-aplica el filtro de promos y restaura la lista base
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      if (isPromosList) {
+        await loadPromoNearby();
+      } else {
+        setDisplayMotels(motels);
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isPromosList, motels]);
 
   // Cargar anuncios de lista
   const { ads: listAds, trackAdEvent } = useAdvertisements('LIST_INLINE');
@@ -387,6 +403,14 @@ export default function MotelListScreen({ route, navigation }) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={<AnimatedEmptyState />}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[COLORS.primary]}
+              tintColor={COLORS.primary}
+            />
+          }
         />
         )}
       </View>

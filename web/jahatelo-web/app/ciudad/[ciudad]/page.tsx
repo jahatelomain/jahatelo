@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { Metadata } from 'next';
 import prisma from '@/lib/prisma';
 import MotelCard from '@/components/public/MotelCard';
@@ -114,7 +114,28 @@ export default async function CityPage({ params }: Props) {
   const { motels, cityName } = await getCityMotels(ciudad);
 
   if (motels.length === 0) {
-    notFound();
+    return (
+      <>
+        <MobilePageHeader title={`Moteles en ${cityName}`} />
+        <div className="flex min-h-[60vh] items-center justify-center bg-gradient-to-br from-purple-50 via-white to-pink-50 px-4">
+          <div className="max-w-md rounded-xl bg-white p-8 text-center shadow-sm border border-[var(--border-subtle)]">
+            <div className="mb-4 text-5xl" aria-hidden="true">🔍</div>
+            <h1 className="mb-2 text-lg font-bold text-[var(--text-primary)]">
+              Todavía no hay moteles en {cityName}
+            </h1>
+            <p className="mb-6 text-sm text-[var(--text-secondary)]">
+              Estamos sumando establecimientos en esta ciudad. Mientras tanto, explorá las opciones más cercanas.
+            </p>
+            <Link
+              href="/search"
+              className="inline-block rounded-xl bg-purple-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-purple-700"
+            >
+              Ver moteles en otras ciudades
+            </Link>
+          </div>
+        </div>
+      </>
+    );
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://jahatelo.com';
